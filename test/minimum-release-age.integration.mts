@@ -108,6 +108,8 @@ platformApis.set("github", {
 	getBranchStatus: () => Promise.resolve(ciStatus === "green" ? stabilityStatus : ciStatus),
 	getBranchStatusCheck: () => Promise.resolve(stabilityStatus),
 	massageMarkdown: (body: string) => body,
+	// Renovate 45.15 asks the platform for its PR body limit before rendering.
+	maxBodyLength: () => 50_000,
 	mergePr: () => {
 		mergeCalls += 1;
 		return Promise.resolve(true);
