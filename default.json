@@ -110,6 +110,27 @@
 		},
 		{
 			"customType": "jsonata",
+			"description": "Updates the python option of pypi and pipx tools in mise config files",
+			"managerFilePatterns": [
+				"**/.mise{,.*}.toml",
+				"**/mise{,.*}.toml",
+				"**/mise/config{,.*}.toml",
+				"**/.mise/config{,.*}.toml",
+				"**/.config/mise{,.*}.toml",
+				"**/.config/mise/mise{,.*}.toml",
+				"**/.config/mise/config{,.*}.toml",
+				"**/.config/mise/conf.d/*.toml"
+			],
+			"fileFormat": "toml",
+			"datasourceTemplate": "github-tags",
+			"packageNameTemplate": "python/cpython",
+			"extractVersionTemplate": "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
+			"matchStrings": [
+				"$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = \"object\" and $type($option.python) = \"string\" }).{ \"depName\": $tool & \" python\", \"currentValue\": python } })"
+			]
+		},
+		{
+			"customType": "jsonata",
 			"description": "Updates dist version in dist.toml",
 			"managerFilePatterns": [
 				"/(^|/)dist(?:-workspace)?\\.toml$/"
