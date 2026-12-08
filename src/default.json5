@@ -111,7 +111,7 @@
 		{
 			customType: "jsonata",
 			description: "Updates the python option of pypi and pipx tools in mise config files",
-			// the same files as Renovate's mise manager
+			// the files of Renovate's mise manager, without the legacy .rtx ones
 			// ref: https://github.com/renovatebot/renovate/blob/45.16.1/lib/modules/manager/mise/config-files.ts
 			managerFilePatterns: [
 				"**/.mise{,.*}.toml",
@@ -126,9 +126,11 @@
 			fileFormat: "toml",
 			// Same package as the mise python tool, so the CPython packageRule below applies.
 			// Only x.y.0 tags count, so each Python minor is one version with its first release date.
+			// Keep the .0: python versioning returns the current value for a two-part new version,
+			// while an x.y.0 version updates an x.y pin to the new x.y.
 			datasourceTemplate: "github-tags",
 			packageNameTemplate: "python/cpython",
-			extractVersionTemplate: "^v(?<version>[0-9]+\\.[0-9]+)\\.0$",
+			extractVersionTemplate: "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
 			// One dependency per tool, so each tool's Python moves in its own PR,
 			// separate from the python tool and from each other.
 			// ref: https://github.com/jdx/mise/blob/v2026.12.4/src/backend/pipx.rs

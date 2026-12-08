@@ -73,7 +73,7 @@ test("pypi python manager follows CPython minors with the CPython packageRule", 
 	const extractVersion = new RegExp(manager!.extractVersionTemplate!, "u");
 	const version = (tag: string): string | undefined =>
 		extractVersion.exec(tag)?.groups?.["version"];
-	expect(version("v3.15.0")).toBe("3.15");
+	expect(version("v3.15.0")).toBe("3.15.0");
 	expect(version("v3.15.2")).toBeUndefined();
 	expect(version("v3.16.0a1")).toBeUndefined();
 	expect(version("v3.15.0rc1")).toBeUndefined();

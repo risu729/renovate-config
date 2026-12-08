@@ -124,7 +124,7 @@
 			"fileFormat": "toml",
 			"datasourceTemplate": "github-tags",
 			"packageNameTemplate": "python/cpython",
-			"extractVersionTemplate": "^v(?<version>[0-9]+\\.[0-9]+)\\.0$",
+			"extractVersionTemplate": "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
 			"matchStrings": [
 				"$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = \"object\" and $type($option.python) = \"string\" }).{ \"depName\": $tool & \" python\", \"currentValue\": python } })"
 			]
