@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { TOML } from "bun";
+import { Glob, TOML } from "bun";
 import jsonata from "jsonata";
 
 // oxlint-disable-next-line import/no-relative-parent-imports
@@ -15,7 +15,7 @@ const cpythonRule = config.packageRules.find((rule) =>
 	rule.matchPackageNames?.includes("python/cpython"),
 );
 
-const extract = async (toml: string): Promise<unknown> =>
+const extract = (toml: string): Promise<unknown> =>
 	jsonata(manager!.matchStrings[0]!).evaluate(TOML.parse(toml));
 
 test.each([
@@ -30,7 +30,7 @@ test.each([
 	["pyproject.toml", false],
 ] as const)("pypi python manager file matching: %s", (path, matches) => {
 	expect(manager).toBeDefined();
-	expect(manager!.managerFilePatterns.some((pattern) => new Bun.Glob(pattern).match(path))).toBe(
+	expect(manager!.managerFilePatterns.some((pattern) => new Glob(pattern).match(path))).toBe(
 		matches,
 	);
 });
@@ -54,8 +54,8 @@ yamllint = { version = "1.38.0", python = "3.14" }
 test.each([
 	["no tools", ""],
 	["no python option", '[tools]\nyamllint = "1.38.0"\n'],
-	// mise rejects a non-string python option, so there is nothing to update
-	["non-string python option", "[tools]\nyamllint = { version = \"1.38.0\", python = 3.14 }\n"],
+	// Mise rejects a non-string python option, so there is nothing to update
+	["non-string python option", '[tools]\nyamllint = { version = "1.38.0", python = 3.14 }\n'],
 ] as const)("pypi python manager extracts nothing with %s", async (_name, toml) => {
 	expect(await extract(toml)).toBeUndefined();
 });
@@ -71,7 +71,8 @@ test("pypi python manager follows CPython minors with the CPython packageRule", 
 	expect(cpythonRule).toMatchObject({ matchDatasources: ["github-tags"], versioning: "python" });
 
 	const extractVersion = new RegExp(manager!.extractVersionTemplate!, "u");
-	const version = (tag: string): string | undefined => extractVersion.exec(tag)?.groups?.version;
+	const version = (tag: string): string | undefined =>
+		extractVersion.exec(tag)?.groups?.["version"];
 	expect(version("v3.15.0")).toBe("3.15");
 	expect(version("v3.15.2")).toBeUndefined();
 	expect(version("v3.16.0a1")).toBeUndefined();
