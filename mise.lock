@@ -102,9 +102,9 @@ backend = "npm:renovate"
 specifiers = ["45.16.1"]
 
 [[tools."npm:semantic-release"]]
-version = "26.0.1"
+version = "26.0.2"
 backend = "npm:semantic-release"
-specifiers = ["26.0.1"]
+specifiers = ["26.0.2"]
 
 [[tools."npm:typescript"]]
 version = "7.0.2"
