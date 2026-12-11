@@ -13,9 +13,13 @@
 	"rules": {
 		"eslint/no-magic-numbers": "allow",
 		"eslint/no-ternary": "allow",
+		// one declaration per statement, as written so far; oxlint 1.78.0 added the rule with "always" as its default
+		"eslint/one-var": ["error", "never"],
 		// oxfmt and oxlint sort seems to conflict
 		"eslint/sort-imports": "allow",
 		"import/no-default-export": "allow",
-		"import/unambiguous": "allow"
+		"import/unambiguous": "allow",
+		// the Node integration tests are ES modules that nothing loads with require(esm)
+		"node/no-top-level-await": "allow"
 	}
 }
