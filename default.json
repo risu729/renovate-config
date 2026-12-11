@@ -15,9 +15,6 @@
 	],
 	"minimumReleaseAge": "1 day",
 	"minimumReleaseAgeBehaviour": "timestamp-optional",
-	"internalChecksFilter": "flexible",
-	"prCreation": "immediate",
-	"platformAutomerge": false,
 	"labels": [
 		"dependencies",
 		"{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}"
@@ -94,6 +91,27 @@
 				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*\"(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})\"|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
 				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*'(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
 				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*`(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})`|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`"
+			]
+		},
+		{
+			"customType": "jsonata",
+			"description": "Updates the python option of pypi and pipx tools in mise config files",
+			"managerFilePatterns": [
+				"**/.mise{,.*}.toml",
+				"**/mise{,.*}.toml",
+				"**/mise/config{,.*}.toml",
+				"**/.mise/config{,.*}.toml",
+				"**/.config/mise{,.*}.toml",
+				"**/.config/mise/mise{,.*}.toml",
+				"**/.config/mise/config{,.*}.toml",
+				"**/.config/mise/conf.d/*.toml"
+			],
+			"fileFormat": "toml",
+			"datasourceTemplate": "github-tags",
+			"packageNameTemplate": "python/cpython",
+			"extractVersionTemplate": "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
+			"matchStrings": [
+				"$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = \"object\" and $type($option.python) = \"string\" }).{ \"depName\": $tool & \" python\", \"currentValue\": python } })"
 			]
 		},
 		{
@@ -216,6 +234,16 @@
 		},
 		{
 			"matchDepNames": [
+				"cf",
+				"wrangler",
+				"miniflare",
+				"@cloudflare/vite-plugin",
+				"@cloudflare/vitest-plugin"
+			],
+			"groupName": "cloudflare"
+		},
+		{
+			"matchDepNames": [
 				"hk"
 			],
 			"groupName": "hk"
@@ -235,14 +263,11 @@
 			],
 			"matchPackageNames": [
 				"jdx/mise",
-				"ghcr.io/jdx/mise"
+				"jdxcode/mise"
 			],
-			"internalChecksFilter": "strict",
 			"groupName": "mise",
-			"groupSlug": "mise",
 			"groupSingleUpdates": true,
-			"separateMajorMinor": false,
-			"separateMinorPatch": false
+			"separateMajorMinor": false
 		},
 		{
 			"matchDepNames": [
