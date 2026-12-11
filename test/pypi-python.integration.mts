@@ -21,7 +21,7 @@ const loadRenovate = (path: string) => import(new URL(path, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
 const { mergeChildConfig } = await loadRenovate("./config/index.js");
 const { resolveConfigPresets } = await loadRenovate("./config/presets/index.js");
-const { init } = await loadRenovate("./logger/index.js");
+const { init, logger } = await loadRenovate("./logger/index.js");
 const { extractPackageFile } = await loadRenovate("./modules/manager/custom/jsonata/index.js");
 const { get: getVersioning } = await loadRenovate("./modules/versioning/index.js");
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
@@ -79,4 +79,21 @@ test("a new CPython minor updates the pin to that minor", async () => {
 			"3.15",
 		);
 	}
+});
+
+test("a mise config without [tools] gives no dependency and no warning", async () => {
+	// Renovate bundles its own jsonata, which differs from the one the Bun tests use.
+	const warnings: unknown[] = [];
+	const { warn } = logger;
+	logger.warn = (...args: unknown[]) => {
+		warnings.push(args);
+	};
+	try {
+		for (const content of ["", '[env]\nFOO = "bar"\n', '[tasks.test]\nrun = "true"\n']) {
+			assert.equal(await extractPackageFile(content, "mise.toml", manager), null, content);
+		}
+	} finally {
+		logger.warn = warn;
+	}
+	assert.deepEqual(warnings, []);
 });

@@ -111,7 +111,7 @@
 			"packageNameTemplate": "python/cpython",
 			"extractVersionTemplate": "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
 			"matchStrings": [
-				"$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = \"object\" and $type($option.python) = \"string\" }).{ \"depName\": $tool & \" python\", \"currentValue\": python } })"
+				"tools.$each(function($value, $tool) { $filter([$value], function($option) { $type($option) = \"object\" and $type($option.python) = \"string\" }).{ \"depName\": $tool & \" python\", \"currentValue\": python } })"
 			]
 		},
 		{
@@ -177,6 +177,27 @@
 				"oxc-project/oxc/oxfmt"
 			],
 			"extractVersion": "^oxfmt_v(?<version>.+)$"
+		},
+		{
+			"matchDatasources": [
+				"github-releases",
+				"github-tags"
+			],
+			"matchPackageNames": [
+				"release-plz/release-plz"
+			],
+			"extractVersion": "^release-plz-v(?<version>.+)$"
+		},
+		{
+			"matchManagers": [
+				"mise"
+			],
+			"matchDatasources": [
+				"conda"
+			],
+			"registryUrls": [
+				"https://api.anaconda.org/package/conda-forge/"
+			]
 		},
 		{
 			"matchDepNames": [

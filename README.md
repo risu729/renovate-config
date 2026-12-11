@@ -15,6 +15,8 @@ Features:
 - A package manager can impose its own safeguards. For example, mise may refuse to generate `mise.lock` for a tool younger than its 24-hour `minimum_release_age`. Manual merges and consumer overrides are not prevented by this preset.
 - Uses Renovate's native mise and GitHub Actions managers for tool versions and mise-action `with.version`/`with.sha256` pins in workflows and composite actions.
 - Reads versions of the mise registry tools `oxlint` and `oxfmt` from their own tags in `oxc-project/oxc` (`apps_v`/`oxlint_v` and `oxfmt_v`). Renovate looks both up through their aqua backends as tags of the oxc monorepo and keeps the tag prefix in the version, so without these rules it never proposes an update.
+- Reads versions of the mise registry tool `release-plz` from its `release-plz-v` tags. Renovate looks it up through its GitHub backend as releases of the release-plz monorepo, whose tags carry the crate name, so without this rule it never proposes an update.
+- Looks up mise `conda:` tools in the `conda-forge` channel, which mise installs them from by default. Renovate's mise manager passes only the package name to the conda datasource, and Anaconda.org has no package under a bare name, so without this rule every lookup fails. A tool that sets its own `channel` option is still looked up in `conda-forge`.
 - Adds custom managers for Biome versions, hk Pkl imports, hk-config raw URL imports, and other tool-specific files used in my repositories.
 - Updates the `python` option of mise PyPI tools, such as `yamllint = { version = "1.38.0", python = "3.14" }`, to the latest CPython minor, in a separate PR per tool (`yamllint python`) and apart from the `python` tool itself. Pin the minor (`3.14`), not a patch: each minor counts as one version, dated by its `.0` release.
 - Updates Cloudflare compatibility dates in `wrangler.json`, `wrangler.jsonc`, `wrangler.toml`, and `cloudflare.config.ts`, using Miniflare releases. The TypeScript manager extracts date literals directly after `compatibilityDate:` without evaluating TypeScript. Use a standalone `YYYY-MM-DD` literal for automatic updates; imported values need manual updates.
@@ -32,7 +34,7 @@ or to use a specific version:
 
 ```json
 {
-	"extends": ["github>risu729/renovate-config#3.24.1"]
+	"extends": ["github>risu729/renovate-config#3.24.4"]
 }
 ```
 
