@@ -90,6 +90,7 @@ test("a mise config without [tools] gives no dependency and no warning", async (
 	};
 	try {
 		for (const content of ["", '[env]\nFOO = "bar"\n', '[tasks.test]\nrun = "true"\n']) {
+			// oxlint-disable-next-line unicorn/no-null -- Renovate returns null for a file without dependencies
 			assert.equal(await extractPackageFile(content, "mise.toml", manager), null, content);
 		}
 	} finally {

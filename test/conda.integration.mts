@@ -36,7 +36,8 @@ interface Dependency {
 await init();
 // The directory has no mise.lock, so extraction reads no locked versions.
 GlobalConfig.set({ dryRun: "full", localDir: fileURLToPath(new URL("./", import.meta.url)) });
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 
 // No request reaches Anaconda.org: the stub records each requested URL.
 // It answers only at conda-forge/tippecanoe, where the Anaconda.org API serves the package.
@@ -53,6 +54,7 @@ CondaDatasource.prototype.getReleases = ({
 	const url = `${registryUrl.replace(/\/$/u, "")}/${packageName}`;
 	requested.push(url);
 	if (url !== "https://api.anaconda.org/package/conda-forge/tippecanoe") {
+		// oxlint-disable-next-line unicorn/no-null -- Renovate's datasources return null for no package
 		return Promise.resolve(null);
 	}
 	return Promise.resolve({
@@ -84,7 +86,8 @@ test("a mise conda tool updates from its conda-forge package", async () => {
 		mergeChildConfig(config, { ...dependency, manager: "mise", packageFile: "mise.toml" }),
 		"test",
 	);
-	const { err, val } = (await lookupUpdates(dependencyConfig)).unwrap();
+	const lookup = await lookupUpdates(dependencyConfig);
+	const { err, val } = lookup.unwrap();
 	assert.ifError(err);
 	assert.deepEqual(
 		val.updates.map(({ newValue }: { newValue: string }) => newValue),
