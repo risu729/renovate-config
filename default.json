@@ -179,6 +179,27 @@
 			"extractVersion": "^oxfmt_v(?<version>.+)$"
 		},
 		{
+			"matchDatasources": [
+				"github-releases",
+				"github-tags"
+			],
+			"matchPackageNames": [
+				"release-plz/release-plz"
+			],
+			"extractVersion": "^release-plz-v(?<version>.+)$"
+		},
+		{
+			"matchManagers": [
+				"mise"
+			],
+			"matchDatasources": [
+				"conda"
+			],
+			"registryUrls": [
+				"https://api.anaconda.org/package/conda-forge/"
+			]
+		},
+		{
 			"matchDepNames": [
 				"node"
 			],
