@@ -195,6 +195,31 @@
 			matchPackageNames: ["@risu729/**"],
 			minimumReleaseAge: "0 days",
 		},
+		// extract versions from oxc monorepo tags
+		{
+			// Renovate resolves the mise registry tools oxlint and oxfmt to their aqua backends
+			// (oxc-project/oxc/oxlint and oxc-project/oxc/oxfmt) and looks them up as tags of
+			// oxc-project/oxc. Its aqua extractVersion only strips a leading v, so tags such as
+			// apps_v1.84.0, oxlint_v1.97.0 and oxfmt_v0.82.0 keep their prefixes, semver-coerced
+			// versioning treats every one of them as unstable, and no update is ever proposed.
+			// Keep only each tool's tags, as the aqua registry's version_filter does.
+			// oxlint's GitHub releases used apps_v tags from 1.28.0 to 1.84.0 and oxlint_v tags otherwise;
+			// oxlint_v tags also exist on the same commits for 1.28.0 to 1.84.0, so both prefixes yield
+			// the same versions and Renovate drops the duplicates.
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L30-L44
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/versioning/semver-coerced/index.ts#L19-L41
+			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxlint/registry.yaml#L8
+			matchDatasources: ["github-tags"],
+			matchPackageNames: ["oxc-project/oxc/oxlint"],
+			extractVersion: "^(?:apps|oxlint)_v(?<version>.+)$",
+		},
+		{
+			// oxfmt has its own versions only in oxfmt_v tags; apps_v tags carry oxlint's versions.
+			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxfmt/registry.yaml#L8-L9
+			matchDatasources: ["github-tags"],
+			matchPackageNames: ["oxc-project/oxc/oxfmt"],
+			extractVersion: "^oxfmt_v(?<version>.+)$",
+		},
 		// use unstable versions
 		{
 			// odd major versions are unstable but use the latest
