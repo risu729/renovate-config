@@ -2,19 +2,19 @@
 /* oxlint-disable import/no-nodejs-modules, node/no-sync */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
 import process from "node:process";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL, URL } from "node:url";
 
 // oxlint-disable-next-line import/no-relative-parent-imports
 import preset from "../default.json" with { type: "json" };
+import renovateEntry from "./renovate-entry.mts";
 
 // Use the mise-pinned installation, like test/mise.integration.mts.
 const executable =
 	process.env["RENOVATE_EXECUTABLE"] ??
 	execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
-const renovateUrl = pathToFileURL(realpathSync(executable));
+const renovateUrl = pathToFileURL(renovateEntry(executable));
 const loadRenovate = (path: string) => import(new URL(path, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
 const { GlobalConfig } = await loadRenovate("./config/global.js");
