@@ -55,19 +55,14 @@ test.each([
 	expect(matches).toBe(exempt);
 });
 
-test("dependencies use flexible filtering without delegating automerge", () => {
-	expect(config).toMatchObject({
-		internalChecksFilter: "flexible",
-		platformAutomerge: false,
-		prCreation: "immediate",
-	});
-	for (const rule of config.packageRules) {
-		if (rule.groupName === "mise") {
-			expect(rule.internalChecksFilter).toBe("strict");
-		} else {
-			expect(rule).not.toHaveProperty("internalChecksFilter");
+test("dependencies keep Renovate's default filtering, PR creation and platform automerge", () => {
+	// Renovate's defaults are internalChecksFilter strict, prCreation immediate and platformAutomerge true.
+	// Strict filtering only raises matured releases, so GitHub-native automerge keeps the cooldown.
+	// The integration tests check the resolved values.
+	for (const key of ["internalChecksFilter", "platformAutomerge", "prCreation"]) {
+		expect(config).not.toHaveProperty(key);
+		for (const rule of config.packageRules) {
+			expect(rule).not.toHaveProperty(key);
 		}
-		expect(rule).not.toHaveProperty("platformAutomerge");
-		expect(rule).not.toHaveProperty("prCreation");
 	}
 });

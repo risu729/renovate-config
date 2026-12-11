@@ -15,7 +15,7 @@
 		// replaced by the minimumReleaseAge below, which covers every datasource
 		"security:minimumReleaseAgeNpm",
 	],
-	// wait one day after a release before automerging, for every datasource
+	// wait one day after a timestamped release before creating its update branch
 	// mise also refuses young tool versions when generating mise.lock (24h by default)
 	// ref: https://mise.jdx.dev/configuration/settings.html#minimum_release_age
 	minimumReleaseAge: "1 day",
@@ -23,14 +23,6 @@
 	// some datasources and update types (e.g. lockFileMaintenance) have none
 	// ref: https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour
 	minimumReleaseAgeBehaviour: "timestamp-optional",
-	// Prefer a mature release over newer pending versions. If every candidate is
-	// pending, still create an early PR and wait for its checks before automerging.
-	// ref: https://docs.renovatebot.com/configuration-options/#internalchecksfilter
-	internalChecksFilter: "flexible",
-	prCreation: "immediate",
-	// Renovate must enforce its age check even when it is not a required check
-	// in the hosting platform's branch protection rules.
-	platformAutomerge: false,
 	labels: [
 		"dependencies",
 		"{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}",
@@ -114,6 +106,36 @@
 				'//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|"compatibilityDate"|\'compatibilityDate\')\\s*:\\s*"(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})"|"(?:\\\\[\\s\\S]|[^"\\\\])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\])*\'|`(?:\\\\[\\s\\S]|[^`\\\\])*`',
 				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*'(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
 				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*`(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})`|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
+			],
+		},
+		{
+			customType: "jsonata",
+			description: "Updates the python option of pypi and pipx tools in mise config files",
+			// the files of Renovate's mise manager, without the legacy .rtx ones
+			// ref: https://github.com/renovatebot/renovate/blob/45.16.1/lib/modules/manager/mise/config-files.ts
+			managerFilePatterns: [
+				"**/.mise{,.*}.toml",
+				"**/mise{,.*}.toml",
+				"**/mise/config{,.*}.toml",
+				"**/.mise/config{,.*}.toml",
+				"**/.config/mise{,.*}.toml",
+				"**/.config/mise/mise{,.*}.toml",
+				"**/.config/mise/config{,.*}.toml",
+				"**/.config/mise/conf.d/*.toml",
+			],
+			fileFormat: "toml",
+			// Same package as the mise python tool, so the CPython packageRule below applies.
+			// Only x.y.0 tags count, so each Python minor is one version with its first release date.
+			// Keep the .0: python versioning returns the current value for a two-part new version,
+			// while an x.y.0 version updates an x.y pin to the new x.y.
+			datasourceTemplate: "github-tags",
+			packageNameTemplate: "python/cpython",
+			extractVersionTemplate: "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
+			// One dependency per tool, so each tool's Python moves in its own PR,
+			// separate from the python tool and from each other.
+			// ref: https://github.com/jdx/mise/blob/v2026.12.4/src/backend/pipx.rs
+			matchStrings: [
+				'$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = "object" and $type($option.python) = "string" }).{ "depName": $tool & " python", "currentValue": python } })',
 			],
 		},
 		{
@@ -242,6 +264,20 @@
 			groupName: "cargo-dist",
 		},
 		{
+			// cf refuses to build when wrangler or @cloudflare/vite-plugin is older than it
+			// supports (cf 1.0.0-rc.0 needs wrangler >=4.163.0 and @cloudflare/vite-plugin
+			// >=2.0.0-rc.0), and @cloudflare/vitest-plugin pins exact wrangler and miniflare
+			// versions. Separate PRs for these packages fail until the others land.
+			matchDepNames: [
+				"cf",
+				"wrangler",
+				"miniflare",
+				"@cloudflare/vite-plugin",
+				"@cloudflare/vitest-plugin",
+			],
+			groupName: "cloudflare",
+		},
+		{
 			matchDepNames: ["hk"],
 			groupName: "hk",
 		},
@@ -253,16 +289,18 @@
 			// Group mise itself across version pins and its official container, not mise-action.
 			// The native GitHub Actions manager uses release attachments for with.version/sha256.
 			matchDatasources: ["github-releases", "github-release-attachments", "github-tags", "docker"],
-			matchPackageNames: ["jdx/mise", "ghcr.io/jdx/mise"],
-			// Let Docker update first; timestamped runtime pins join after the cooldown.
-			// Keep the simpler selection behavior until container timestamps are available.
+			// Use the Docker Hub image (jdxcode/mise), not ghcr.io/jdx/mise. Renovate only reads
+			// Docker image release timestamps from Docker Hub, so GHCR tags skipped the cooldown
+			// and moved ahead of the GitHub release pins. mise pushes both registries from the
+			// build that starts when the GitHub release is published, so the Docker Hub tag
+			// matures at most about an hour after the pins.
+			// ref: https://github.com/renovatebot/renovate/blob/d1c6992/lib/modules/datasource/docker/index.ts#L106-L109
+			// ref: https://github.com/jdx/mise/blob/a4a1996/.github/workflows/docker.yml#L160-L164
 			// ref: https://github.com/risu729/renovate-config/issues/2898
-			internalChecksFilter: "strict",
+			matchPackageNames: ["jdx/mise", "jdxcode/mise"],
 			groupName: "mise",
-			groupSlug: "mise",
 			groupSingleUpdates: true,
 			separateMajorMinor: false,
-			separateMinorPatch: false,
 		},
 		{
 			matchDepNames: ["typescript", "npm:typescript"],
