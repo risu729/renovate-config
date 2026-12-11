@@ -21,9 +21,9 @@ const findRule = (packageName: string) =>
 	config.packageRules.find((rule) => rule.matchPackageNames?.includes(packageName));
 
 const extract = (packageName: string) => {
-	const rule = findRule(packageName);
-	expect(rule).toBeDefined();
-	const extractVersion = new RegExp(rule!.extractVersion!, "u");
+	const pattern = findRule(packageName)?.extractVersion;
+	expect(pattern).toBeString();
+	const extractVersion = new RegExp(String(pattern), "u");
 	return tags.flatMap((tag) => extractVersion.exec(tag)?.groups?.["version"] ?? []);
 };
 
