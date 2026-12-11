@@ -161,6 +161,24 @@
 			"minimumReleaseAge": "0 days"
 		},
 		{
+			"matchDatasources": [
+				"github-tags"
+			],
+			"matchPackageNames": [
+				"oxc-project/oxc/oxlint"
+			],
+			"extractVersion": "^(?:apps|oxlint)_v(?<version>.+)$"
+		},
+		{
+			"matchDatasources": [
+				"github-tags"
+			],
+			"matchPackageNames": [
+				"oxc-project/oxc/oxfmt"
+			],
+			"extractVersion": "^oxfmt_v(?<version>.+)$"
+		},
+		{
 			"matchDepNames": [
 				"node"
 			],
