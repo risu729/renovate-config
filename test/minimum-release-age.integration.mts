@@ -40,7 +40,8 @@ const { checkAutoMerge } = await loadRenovate("./workers/repository/update/pr/au
 
 await init();
 GlobalConfig.set({ localDir: fileURLToPath(new URL("../", import.meta.url)), platform: "github" });
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 Object.assign(config, {
 	baseBranch: "main",
 	errors: [],
@@ -49,41 +50,40 @@ Object.assign(config, {
 	warnings: [],
 });
 
-interface Dependency {
-	datasource: string;
-	depName: string;
-	manager: string;
-	packageFile: string;
-	packageName: string;
-}
+type Dependency = Record<
+	"datasource" | "depName" | "manager" | "packageFile" | "packageName",
+	string
+>;
 
-const dependencies: Dependency[] = [
-	["npm", "lodash", "npm", "package.json", "lodash"],
-	["pypi", "requests", "pip_requirements", "requirements.txt", "requests"],
-	["crate", "serde", "cargo", "Cargo.toml", "serde"],
+const dependencies: Dependency[] = (
 	[
-		"github-tags",
-		"actions/checkout",
-		"github-actions",
-		".github/workflows/ci.yml",
-		"actions/checkout",
-	],
-	[
-		"github-release-attachments",
-		"jdx/mise",
-		"github-actions",
-		".github/workflows/ci.yml",
-		"jdx/mise",
-	],
-	["github-releases", "hk", "regex", "hk.pkl", "jdx/hk"],
-	["github-releases", "github:jdx/hk", "mise", "mise.toml", "jdx/hk"],
-	["docker", "node", "dockerfile", "Dockerfile", "node"],
-].map(([datasource, depName, manager, packageFile, packageName]) => ({
-	datasource: datasource!,
-	depName: depName!,
-	manager: manager!,
-	packageFile: packageFile!,
-	packageName: packageName!,
+		["npm", "lodash", "npm", "package.json", "lodash"],
+		["pypi", "requests", "pip_requirements", "requirements.txt", "requests"],
+		["crate", "serde", "cargo", "Cargo.toml", "serde"],
+		[
+			"github-tags",
+			"actions/checkout",
+			"github-actions",
+			".github/workflows/ci.yml",
+			"actions/checkout",
+		],
+		[
+			"github-release-attachments",
+			"jdx/mise",
+			"github-actions",
+			".github/workflows/ci.yml",
+			"jdx/mise",
+		],
+		["github-releases", "hk", "regex", "hk.pkl", "jdx/hk"],
+		["github-releases", "github:jdx/hk", "mise", "mise.toml", "jdx/hk"],
+		["docker", "node", "dockerfile", "Dockerfile", "node"],
+	] as const
+).map(([datasource, depName, manager, packageFile, packageName]) => ({
+	datasource,
+	depName,
+	manager,
+	packageFile,
+	packageName,
 }));
 
 // The mock receives real status-check and PR requests. A green CI check alone is
@@ -98,13 +98,15 @@ const resetPlatform = () => {
 	mergeCalls = 0;
 	createdPrOptions.length = 0;
 };
+// oxlint-disable-next-line unicorn/no-null -- Renovate's platform API returns null for no PR
+const noPr = () => Promise.resolve(null);
 platformApis.set("github", {
 	createPr: (request: { platformPrOptions: { usePlatformAutomerge: boolean } }) => {
 		createdPrOptions.push(request.platformPrOptions);
 		return Promise.resolve({ number: 1 });
 	},
-	findPr: () => Promise.resolve(null),
-	getBranchPr: () => Promise.resolve(null),
+	findPr: noPr,
+	getBranchPr: noPr,
 	getBranchStatus: () => Promise.resolve(ciStatus === "green" ? stabilityStatus : ciStatus),
 	getBranchStatusCheck: () => Promise.resolve(stabilityStatus),
 	massageMarkdown: (body: string) => body,
@@ -123,10 +125,10 @@ platformScmImpls.set(
 	"github",
 	class {
 		// oxlint-disable-next-line eslint/class-methods-use-this
-		branchExists = () => Promise.resolve(false);
+		public branchExists = () => Promise.resolve(false);
 		// The SCM boundary has no state; production behavior is not stubbed elsewhere.
 		// oxlint-disable-next-line eslint/class-methods-use-this
-		isBranchModified = () => Promise.resolve(false);
+		public isBranchModified = () => Promise.resolve(false);
 	},
 );
 setPlatformApi("github");
@@ -149,7 +151,7 @@ const makeBranch = async (dependency: Dependency, ageHours?: number, includeMatu
 	const selected = await filterInternalChecks(dependencyConfig, semver, "test", [
 		...(includeMature ? [{ releaseTimestamp: hoursAgo(72), version: "1.0.1" }] : []),
 		{
-			...(typeof ageHours === "undefined" ? {} : { releaseTimestamp: hoursAgo(ageHours) }),
+			...(typeof ageHours === "number" ? { releaseTimestamp: hoursAgo(ageHours) } : {}),
 			version: "1.0.2",
 		},
 	]);
@@ -223,10 +225,10 @@ for (const dependency of dependencies) {
 		assert.equal(createdPrOptions.length, 1);
 		assert.equal(createdPrOptions[0]?.usePlatformAutomerge, true);
 		ciStatus = "red";
-		assert.equal((await checkAutoMerge(result.pr, mature)).automerged, false);
+		assert.partialDeepStrictEqual(await checkAutoMerge(result.pr, mature), { automerged: false });
 		assert.equal(mergeCalls, 0);
 		ciStatus = "green";
-		assert.equal((await checkAutoMerge(result.pr, mature)).automerged, true);
+		assert.partialDeepStrictEqual(await checkAutoMerge(result.pr, mature), { automerged: true });
 		assert.equal(mergeCalls, 1);
 
 		const caughtUp = await makeBranch(dependency, 48);
@@ -241,7 +243,7 @@ for (const dependency of dependencies) {
 		assert.equal(branch.pendingChecks, false);
 		assert.equal(branch.stabilityStatus, "green");
 		await setStability(branch);
-		assert.equal((await ensurePr(branch)).type, "with-pr");
+		assert.partialDeepStrictEqual(await ensurePr(branch), { type: "with-pr" });
 		assert.equal(createdPrOptions.length, 1);
 	});
 }
@@ -250,15 +252,16 @@ for (const [datasource, packageName] of [
 	["github-releases", "risu729/hk-config"],
 	["github-tags", "risu729/wrangler-deploy-action"],
 	["npm", "@risu729/tsconfigs"],
-]) {
+] as const) {
 	test(`owned-package exception remains immediate: ${packageName}`, async () => {
 		resetPlatform();
 		const branch = await makeBranch(
 			{
-				...dependencies[0]!,
-				datasource: datasource!,
-				depName: packageName!,
-				packageName: packageName!,
+				datasource,
+				depName: packageName,
+				manager: "npm",
+				packageFile: "package.json",
+				packageName,
 			},
 			1,
 			false,
@@ -268,7 +271,7 @@ for (const [datasource, packageName] of [
 		assert.equal(branch.pendingChecks, false);
 		assert.equal(branch.stabilityStatus, "green");
 		await setStability(branch);
-		assert.equal((await ensurePr(branch)).type, "with-pr");
+		assert.partialDeepStrictEqual(await ensurePr(branch), { type: "with-pr" });
 		assert.equal(createdPrOptions.length, 1);
 	});
 }

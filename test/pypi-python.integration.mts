@@ -27,7 +27,8 @@ const { get: getVersioning } = await loadRenovate("./modules/versioning/index.js
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
 
 await init();
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 const manager = preset.customManagers.find(
 	(customManager) =>
 		customManager.description ===
@@ -89,6 +90,7 @@ test("a mise config without [tools] gives no dependency and no warning", async (
 	};
 	try {
 		for (const content of ["", '[env]\nFOO = "bar"\n', '[tasks.test]\nrun = "true"\n']) {
+			// oxlint-disable-next-line unicorn/no-null -- Renovate returns null for a file without dependencies
 			assert.equal(await extractPackageFile(content, "mise.toml", manager), null, content);
 		}
 	} finally {

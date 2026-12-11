@@ -41,7 +41,8 @@ interface Dependency {
 await init();
 // The directory has no mise.lock, so extraction reads no locked versions.
 GlobalConfig.set({ dryRun: "full", localDir: fileURLToPath(new URL("./", import.meta.url)) });
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 
 // A sample of the tags of release-plz/release-plz, all older than the release cooldown.
 // No request reaches GitHub: both datasources return these tags for every repository.
@@ -93,7 +94,8 @@ test("release-plz updates to the latest release-plz tag", async () => {
 			mergeChildConfig(config, { ...dependency, manager: "mise", packageFile: "mise.toml" }),
 			"test",
 		);
-		const { err, val } = (await lookupUpdates(dependencyConfig)).unwrap();
+		const lookup = await lookupUpdates(dependencyConfig);
+		const { err, val } = lookup.unwrap();
 		assert.ifError(err);
 		assert.deepEqual(
 			val.updates.map(({ newValue }: { newValue: string }) => newValue),
