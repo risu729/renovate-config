@@ -37,9 +37,10 @@
 		},
 		{
 			"customType": "regex",
-			"description": "Updates risu729 hk-config preset imports in hk.pkl",
+			"description": "Updates risu729 hk-config imports in hk.pkl and tombi.toml",
 			"managerFilePatterns": [
-				"/(^|/)hk\\.pkl$/"
+				"/(^|/)hk\\.pkl$/",
+				"/(^|/)\\.?tombi\\.toml$/"
 			],
 			"datasourceTemplate": "github-releases",
 			"depNameTemplate": "hk-config",
