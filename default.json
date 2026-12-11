@@ -179,6 +179,17 @@
 			"extractVersion": "^oxfmt_v(?<version>.+)$"
 		},
 		{
+			"matchManagers": [
+				"mise"
+			],
+			"matchDatasources": [
+				"conda"
+			],
+			"registryUrls": [
+				"https://api.anaconda.org/package/conda-forge/"
+			]
+		},
+		{
 			"matchDepNames": [
 				"node"
 			],

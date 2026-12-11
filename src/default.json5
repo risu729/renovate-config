@@ -220,6 +220,21 @@
 			matchPackageNames: ["oxc-project/oxc/oxfmt"],
 			extractVersion: "^oxfmt_v(?<version>.+)$",
 		},
+		// look up mise conda tools in their channel
+		{
+			// mise installs conda:<package> from the conda-forge channel, its conda.channel default,
+			// unless the tool sets its own channel option. Renovate's mise manager passes only the
+			// package name to the conda datasource, which then requests
+			// https://api.anaconda.org/package/<package> and fails with "no-result", because the
+			// Anaconda.org API needs <channel>/<package>.
+			// ref: https://github.com/jdx/mise/blob/v2026.12.6/settings.toml#L491-L499
+			// ref: https://github.com/jdx/mise/blob/v2026.12.6/src/backend/conda.rs#L210-L215
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L97-L106
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/datasource/conda/index.ts#L58
+			matchManagers: ["mise"],
+			matchDatasources: ["conda"],
+			registryUrls: ["https://api.anaconda.org/package/conda-forge/"],
+		},
 		// use unstable versions
 		{
 			// odd major versions are unstable but use the latest
