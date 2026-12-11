@@ -118,8 +118,13 @@
 			// One dependency per tool, so each tool's Python moves in its own PR,
 			// separate from the python tool and from each other.
 			// ref: https://github.com/jdx/mise/blob/v2026.12.4/src/backend/pipx.rs
+			// Call $each on the tools path, so a file without [tools] gives no result. Renovate's
+			// jsonata 2.2.1 throws on $each(undefined), which Renovate reports as a repository problem.
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/package.json#L231
+			// ref: https://github.com/jsonata-js/jsonata/blob/v2.2.1/src/functions.js#L1829-L1832
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/custom/jsonata/utils.ts#L29-L37
 			matchStrings: [
-				'$each(tools, function($value, $tool) { $filter([$value], function($option) { $type($option) = "object" and $type($option.python) = "string" }).{ "depName": $tool & " python", "currentValue": python } })',
+				'tools.$each(function($value, $tool) { $filter([$value], function($option) { $type($option) = "object" and $type($option.python) = "string" }).{ "depName": $tool & " python", "currentValue": python } })',
 			],
 		},
 		{
@@ -219,6 +224,38 @@
 			matchDatasources: ["github-tags"],
 			matchPackageNames: ["oxc-project/oxc/oxfmt"],
 			extractVersion: "^oxfmt_v(?<version>.+)$",
+		},
+		// extract versions from release-plz monorepo tags
+		{
+			// Renovate's copy of the mise registry lists github, aqua and cargo backends for release-plz,
+			// and the mise manager tries github first, so release-plz is looked up as GitHub releases of
+			// release-plz/release-plz without an extractVersion. Their tags carry the crate name, such as
+			// release-plz-v0.5.0 and release_plz_core-v0.44.0, semver-coerced versioning treats every one
+			// as unstable, and no update is ever proposed. aqua: keys look up the same repository as GitHub
+			// tags with an extractVersion that only strips a leading v. Keep the release-plz tags only, as
+			// the aqua registry's version_prefix does.
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/data/mise-registry.json#L2596-L2600
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/extract.ts#L272-L286
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L134-L152
+			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/release-plz/release-plz/registry.yaml#L7
+			matchDatasources: ["github-releases", "github-tags"],
+			matchPackageNames: ["release-plz/release-plz"],
+			extractVersion: "^release-plz-v(?<version>.+)$",
+		},
+		// look up mise conda tools in their channel
+		{
+			// mise installs conda:<package> from the conda-forge channel, its conda.channel default,
+			// unless the tool sets its own channel option. Renovate's mise manager passes only the
+			// package name to the conda datasource, which then requests
+			// https://api.anaconda.org/package/<package> and fails with "no-result", because the
+			// Anaconda.org API needs <channel>/<package>.
+			// ref: https://github.com/jdx/mise/blob/v2026.12.6/settings.toml#L491-L499
+			// ref: https://github.com/jdx/mise/blob/v2026.12.6/src/backend/conda.rs#L210-L215
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L97-L106
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/datasource/conda/index.ts#L58
+			matchManagers: ["mise"],
+			matchDatasources: ["conda"],
+			registryUrls: ["https://api.anaconda.org/package/conda-forge/"],
 		},
 		// use unstable versions
 		{
