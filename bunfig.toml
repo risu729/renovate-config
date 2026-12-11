@@ -1,0 +1,8 @@
+# ref: https://bun.com/docs/runtime/bunfig
+#:schema https://json.schemastore.org/bunfig.json
+
+[install]
+# Resolve only versions released at least one day ago, like the shared Renovate preset.
+minimumReleaseAge = "1d"
+# The preset updates owned packages immediately, so Bun must accept them too.
+minimumReleaseAgeExcludes = ["@risu729/tsconfigs"]
