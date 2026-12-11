@@ -220,6 +220,23 @@
 			matchPackageNames: ["oxc-project/oxc/oxfmt"],
 			extractVersion: "^oxfmt_v(?<version>.+)$",
 		},
+		// extract versions from release-plz monorepo tags
+		{
+			// Renovate's copy of the mise registry lists github, aqua and cargo backends for release-plz,
+			// and the mise manager tries github first, so release-plz is looked up as GitHub releases of
+			// release-plz/release-plz without an extractVersion. Their tags carry the crate name, such as
+			// release-plz-v0.5.0 and release_plz_core-v0.44.0, semver-coerced versioning treats every one
+			// as unstable, and no update is ever proposed. aqua: keys look up the same repository as GitHub
+			// tags with an extractVersion that only strips a leading v. Keep the release-plz tags only, as
+			// the aqua registry's version_prefix does.
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/data/mise-registry.json#L2596-L2600
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/extract.ts#L272-L286
+			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L134-L152
+			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/release-plz/release-plz/registry.yaml#L7
+			matchDatasources: ["github-releases", "github-tags"],
+			matchPackageNames: ["release-plz/release-plz"],
+			extractVersion: "^release-plz-v(?<version>.+)$",
+		},
 		// look up mise conda tools in their channel
 		{
 			// mise installs conda:<package> from the conda-forge channel, its conda.channel default,
