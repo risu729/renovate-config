@@ -27,7 +27,8 @@ const { get: getVersioning } = await loadRenovate("./modules/versioning/index.js
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
 
 await init();
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 const manager = preset.customManagers.find(
 	(customManager) =>
 		customManager.description ===

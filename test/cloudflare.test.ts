@@ -2,21 +2,20 @@ import { expect, test } from "bun:test";
 
 // oxlint-disable-next-line import/no-relative-parent-imports
 import config from "../default.json" with { type: "json" };
+import defined from "./defined.ts";
 
 const manager = config.customManagers.find(
 	(customManager) =>
 		customManager.description === "Updates compatibilityDate in cloudflare.config.ts",
 );
 
-const extract = (content: string) => {
-	expect(manager).toBeDefined();
-	return manager!.matchStrings.flatMap((pattern) =>
+const extract = (content: string) =>
+	defined(manager, "cloudflare.config.ts manager").matchStrings.flatMap((pattern) =>
 		Array.from(
 			content.matchAll(new RegExp(pattern, "gu")),
 			(match) => match.groups?.["currentValue"],
 		).filter((value) => typeof value === "string"),
 	);
-};
 
 test.each([
 	["cloudflare.config.ts", true],
@@ -85,12 +84,11 @@ test("Cloudflare and Wrangler config use the same compatibility date datasource"
 	const wrangler = config.customManagers.find(
 		(customManager) => customManager.description === "Updates compatibility_date in wrangler.toml",
 	);
-	expect(wrangler).toBeDefined();
-	expect(manager).toMatchObject({
-		datasourceTemplate: wrangler!.datasourceTemplate,
-		depNameTemplate: wrangler!.depNameTemplate,
-		versioningTemplate: wrangler!.versioningTemplate,
-	});
+	const { datasourceTemplate, depNameTemplate, versioningTemplate } = defined(
+		wrangler,
+		"wrangler.toml manager",
+	);
+	expect(manager).toMatchObject({ datasourceTemplate, depNameTemplate, versioningTemplate });
 });
 
 test.each([
@@ -119,13 +117,14 @@ test("Cloudflare date matches preserve comments and formatting when replaced", (
 	const content = `// worker: { compatibilityDate: "2026-09-27" }
 /*\n compatibilityDate: "2026-09-27",\n*/
 export default { worker: { "compatibilityDate":\n\t"2026-09-27" } };`;
-	const replacements = manager!.matchStrings.flatMap((pattern) =>
-		Array.from(content.matchAll(new RegExp(pattern, "gu"))).filter(
-			(match) => typeof match.groups?.["currentValue"] === "string",
-		),
+	const replacements = defined(manager, "cloudflare.config.ts manager").matchStrings.flatMap(
+		(pattern) =>
+			[...content.matchAll(new RegExp(pattern, "gu"))].filter(
+				(match) => typeof match.groups?.["currentValue"] === "string",
+			),
 	);
 	expect(replacements).toHaveLength(1);
-	const match = replacements[0]!;
+	const match = defined(replacements[0], "replacement");
 	const updated = content.replace(match[0], match[0].replace("2026-09-27", "2026-09-28"));
 	expect(updated).toBe(`// worker: { compatibilityDate: "2026-09-27" }
 /*\n compatibilityDate: "2026-09-27",\n*/

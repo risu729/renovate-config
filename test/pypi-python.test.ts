@@ -5,6 +5,7 @@ import jsonata from "jsonata";
 
 // oxlint-disable-next-line import/no-relative-parent-imports
 import config from "../default.json" with { type: "json" };
+import defined from "./defined.ts";
 
 const manager = config.customManagers.find(
 	(customManager) =>
@@ -16,7 +17,7 @@ const cpythonRule = config.packageRules.find((rule) =>
 );
 
 const extract = (toml: string): Promise<unknown> =>
-	jsonata(manager!.matchStrings[0]!).evaluate(TOML.parse(toml));
+	jsonata(defined(manager?.matchStrings[0], "pypi python manager")).evaluate(TOML.parse(toml));
 
 test.each([
 	["mise.toml", true],
@@ -30,9 +31,11 @@ test.each([
 	["pyproject.toml", false],
 ] as const)("pypi python manager file matching: %s", (path, matches) => {
 	expect(manager).toBeDefined();
-	expect(manager!.managerFilePatterns.some((pattern) => new Glob(pattern).match(path))).toBe(
-		matches,
-	);
+	expect(
+		defined(manager, "pypi python manager").managerFilePatterns.some((pattern) =>
+			new Glob(pattern).match(path),
+		),
+	).toBe(matches);
 });
 
 test("pypi python manager gives each tool its own dependency", async () => {
@@ -70,7 +73,10 @@ test("pypi python manager follows CPython minors with the CPython packageRule", 
 	expect(manager).not.toHaveProperty("depNameTemplate");
 	expect(cpythonRule).toMatchObject({ matchDatasources: ["github-tags"], versioning: "python" });
 
-	const extractVersion = new RegExp(manager!.extractVersionTemplate!, "u");
+	const extractVersion = new RegExp(
+		defined(manager?.extractVersionTemplate, "extractVersionTemplate"),
+		"u",
+	);
 	const version = (tag: string): string | undefined =>
 		extractVersion.exec(tag)?.groups?.["version"];
 	expect(version("v3.15.0")).toBe("3.15.0");

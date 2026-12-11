@@ -32,10 +32,8 @@ const {
 	...ownOptions
 } = preset as Config & { packageRules: Config[] };
 // Renovate's defaults plus every preset this one extends, without its own options.
-const inherited: Config = mergeChildConfig(
-	getConfig(),
-	(await resolveConfigPresets({ extends: extended, ignorePresets })).config,
-);
+const resolved = await resolveConfigPresets({ extends: extended, ignorePresets });
+const inherited: Config = mergeChildConfig(getConfig(), resolved.config);
 const effective: Config = mergeChildConfig(inherited, ownOptions);
 const inheritedRules = (inherited["packageRules"] ?? []) as Config[];
 

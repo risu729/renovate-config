@@ -1,6 +1,6 @@
 {
 	"$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
-	"plugins": ["import", "jsdoc", "node", "promise"],
+	"plugins": ["import", "jsdoc", "node", "oxc", "promise", "typescript", "unicorn"],
 	"categories": {
 		"correctness": "error",
 		"nursery": "error",
@@ -19,7 +19,14 @@
 		"eslint/sort-imports": "allow",
 		"import/no-default-export": "allow",
 		"import/unambiguous": "allow",
+		// the code targets current runtimes, not ES5 or ES2017
+		"oxc/no-async-await": "allow",
+		"oxc/no-optional-chaining": "allow",
+		"oxc/no-rest-spread-properties": "allow",
 		// the Node integration tests are ES modules that nothing loads with require(esm)
-		"node/no-top-level-await": "allow"
+		"node/no-top-level-await": "allow",
+		// return types are inferred: the integration tests return values from Renovate's modules,
+		// which are imported dynamically and so untyped, and only any could name them
+		"typescript/explicit-function-return-type": "allow"
 	}
 }

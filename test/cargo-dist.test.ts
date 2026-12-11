@@ -5,6 +5,7 @@ import jsonata from "jsonata";
 
 // oxlint-disable-next-line import/no-relative-parent-imports
 import config from "../default.json" with { type: "json" };
+import defined from "./defined.ts";
 
 const manager = config.customManagers.find(
 	(customManager) => customManager.description === "Updates dist version in dist.toml",
@@ -33,7 +34,9 @@ test("cargo-dist config extracts the version used by the mise tool", async () =>
 		await file(`${import.meta.dir}/fixtures/cargo-dist/dist-workspace.toml`).text(),
 	);
 	const mise = TOML.parse(await file(`${import.meta.dir}/fixtures/cargo-dist/mise.toml`).text());
-	const result = await jsonata(manager!.matchStrings[0]!).evaluate(dist);
+	const result = await jsonata(defined(manager?.matchStrings[0], "dist.toml manager")).evaluate(
+		dist,
+	);
 	expect(result).toEqual({ currentValue: "0.32.0" });
 	expect(mise).toEqual({ tools: { "cargo-dist": "0.32.0" } });
 });
@@ -47,7 +50,9 @@ test.each([
 	],
 ] as const)("cargo-dist config extracts the exact version from %j", async (dist, expected) => {
 	expect(manager).toBeDefined();
-	const result = await jsonata(manager!.matchStrings[0]!).evaluate(dist);
+	const result = await jsonata(defined(manager?.matchStrings[0], "dist.toml manager")).evaluate(
+		dist,
+	);
 	expect(result).toEqual(expected);
 });
 
@@ -58,7 +63,10 @@ test("cargo-dist config follows GitHub releases without writing the tag prefix",
 		packageNameTemplate: "axodotdev/cargo-dist",
 	});
 	expect(manager?.extractVersionTemplate).toBeDefined();
-	const release = new RegExp(manager!.extractVersionTemplate!, "u").exec("v0.33.0");
+	const release = new RegExp(
+		defined(manager?.extractVersionTemplate, "extractVersionTemplate"),
+		"u",
+	).exec("v0.33.0");
 	expect(release?.groups?.["version"]).toBe("0.33.0");
 });
 

@@ -56,9 +56,10 @@ const { computeInternalChecksStatus } = await loadRenovate(
 );
 
 await init();
-const fixtureUrl = new URL("./fixtures/mise/", import.meta.url);
+const fixtureUrl = new URL("fixtures/mise/", import.meta.url);
 GlobalConfig.set({ dryRun: "full", localDir: fileURLToPath(fixtureUrl), platform: "github" });
-const config = mergeChildConfig(getConfig(), (await resolveConfigPresets(preset)).config);
+const resolved = await resolveConfigPresets(preset);
+const config = mergeChildConfig(getConfig(), resolved.config);
 Object.assign(config, {
 	errors: [],
 	repoIsOnboarded: true,
@@ -224,7 +225,9 @@ const makeBranch = async (releases: ReleaseFixture[]) => {
 		branchName: "renovate/mise",
 		prCreation: "immediate",
 	});
-	assert.equal((await computeInternalChecksStatus(branch)).stabilityStatus, "green");
+	assert.partialDeepStrictEqual(await computeInternalChecksStatus(branch), {
+		stabilityStatus: "green",
+	});
 	return branch;
 };
 
