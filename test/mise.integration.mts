@@ -209,11 +209,13 @@ const selectUpdate = async (dependency: Dependency, releases: ReleaseFixture[]) 
 const makeBranch = async (releases: ReleaseFixture[]) => {
 	const packageFiles: Record<string, { deps: unknown[]; packageFile: string }[]> = {};
 	for (const dependency of miseDependencies) {
-		const files = (packageFiles[dependency.manager] ??= []);
-		files.push({
-			deps: [{ ...dependency, updates: [await selectUpdate(dependency, releases)] }],
-			packageFile: dependency.packageFile,
-		});
+		packageFiles[dependency.manager] = [
+			...(packageFiles[dependency.manager] ?? []),
+			{
+				deps: [{ ...dependency, updates: [await selectUpdate(dependency, releases)] }],
+				packageFile: dependency.packageFile,
+			},
+		];
 	}
 	const { branches } = await branchifyUpgrades(config, packageFiles);
 	assert.equal(branches.length, 1);
