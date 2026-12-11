@@ -55,8 +55,9 @@ git hooks, which `hk install --mise` runs through `mise x`.
   explicitly only when no earlier `mise run` or `mise exec` in the same job has
   installed the dependencies: before a step that needs `node_modules` without
   going through mise, or before a step that runs with `--no-deps`.
-- `[deps]` is experimental in mise, so `experimental = true` stays in
-  `[settings]` while the repository uses it.
+- `[deps]` and the task artifact cache on `build` are experimental in mise, so
+  `experimental = true` stays in `[settings]` while the repository uses either;
+  without it, the cached task fails.
 
 ## Releases
 
