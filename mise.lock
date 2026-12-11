@@ -97,6 +97,7 @@ repository_ids = { repository = "1404951382" }
 
 [[tools.json5]]
 version = "2.2.3"
+aube = { path = ".mise/locks/json5/2.2.3", digest = "sha256:328d2e95d964239036c899064e44dc15df8cdaf15df226f024be7f2974a78764" }
 backend = "npm:json5"
 specifiers = ["2.2.3"]
 
@@ -115,21 +116,28 @@ url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [[tools."npm:renovate"]]
 version = "45.25.3"
+aube = { path = ".mise/locks/npm-renovate/45.25.3~aa673d8d", digest = "sha256:a5cb59d7140e3c1f06cddb3828f0df451edb4e6b86510c86f7640a218ca2e0cf" }
 backend = "npm:renovate"
 specifiers = ["45.25.3"]
 
+[tools."npm:renovate".options]
+trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
+
 [[tools."npm:semantic-release"]]
 version = "26.0.2"
+aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:df113e47f468ec0b844f5691fe72dfa3794426181d67e7e9e4f9d3f5e1d04491" }
 backend = "npm:semantic-release"
 specifiers = ["26.0.2"]
 
 [[tools."npm:typescript"]]
 version = "7.0.2"
+aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b23564c68cdad7815c356edb1506fab1c42bfb8c54234134fd9650ec17" }
 backend = "npm:typescript"
 specifiers = ["7.0.2"]
 
 [[tools.oxfmt]]
 version = "0.82.0"
+aube = { path = ".mise/locks/oxfmt/0.82.0", digest = "sha256:e6bc909c647bae25cc737d11c27fdde46a28f36a1d1cfa1739a65a851677efcf" }
 backend = "npm:oxfmt"
 specifiers = ["0.82.0"]
 

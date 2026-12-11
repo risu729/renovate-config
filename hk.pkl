@@ -14,9 +14,13 @@ local picked =
     "hygiene"
   })
 
+// Native dependency sidecars belong to mise; formatters must not rewrite their digests.
 steps = (picked) {
+  ["oxfmt"] = (picked["oxfmt"]) {
+    exclude = picked["oxfmt"].exclude + List(".mise/locks/**/package.json")
+  }
   ["typos"] = (picked["typos"]) {
-    exclude = List("test/fixtures/**", "test/__snapshots__/**")
+    exclude = List("test/fixtures/**", "test/__snapshots__/**", ".mise/locks/**")
   }
   ["build"] = new Step {
     glob = List("src/default.json5", "default.json")
