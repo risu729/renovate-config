@@ -44,8 +44,12 @@
 		},
 		{
 			customType: "regex",
-			description: "Updates risu729 hk-config preset imports in hk.pkl",
-			managerFilePatterns: ["/(^|/)hk\\.pkl$/"],
+			description: "Updates risu729 hk-config imports in hk.pkl and tombi.toml",
+			// Consumers extend the shared tombi.toml at the same release as presets.pkl, so both pins
+			// share this dependency name and move together in the hk-config branch.
+			// tombi reads .tombi.toml, tombi.toml and .config/tombi.toml from the project.
+			// ref: https://github.com/tombi-toml/tombi/blob/v1.12.0/rust/serde_tombi/src/config.rs#L35-L44
+			managerFilePatterns: ["/(^|/)hk\\.pkl$/", "/(^|/)\\.?tombi\\.toml$/"],
 			datasourceTemplate: "github-releases",
 			depNameTemplate: "hk-config",
 			packageNameTemplate: "risu729/hk-config",
