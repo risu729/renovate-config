@@ -1,8 +1,8 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v4.6.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v4.7.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v4.6.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v4.7.0/helpers.pkl"
 
-local picked =
+local selected =
   helpers.pick(new Listing {
     "oxlint"
     "oxfmt"
@@ -13,6 +13,8 @@ local picked =
     "typos"
     "hygiene"
   })
+
+local picked = helpers.withNativeOxfmt(selected)
 
 // Native dependency sidecars belong to mise; formatters must not rewrite their digests.
 steps = (picked) {
