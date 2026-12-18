@@ -25,6 +25,10 @@ postinstall hook also runs `hk install --mise`, which installs the git hooks.
 | Regenerate `default.json`  | `mise run build`        |
 | Unit and integration tests | `mise run test`         |
 
+Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
+`mise-tasks/`, which mise loads by default, instead of adding a `tasks.toml` or
+`[task_config] includes` (risu, 2026-12-18).
+
 Edit [`src/default.json5`](src/default.json5) only.
 [`default.json`](default.json) is generated from it by `mise run build`, and the
 hk `build` step fails when the two differ. `renovate-config-validator --strict`
