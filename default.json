@@ -162,6 +162,21 @@
 			"minimumReleaseAge": "0 days"
 		},
 		{
+			"matchManagers": [
+				"mise"
+			],
+			"matchDatasources": [
+				"github-releases"
+			],
+			"matchDepNames": [
+				"!/^ubi:/"
+			],
+			"matchJsonata": [
+				"$not($type(extractVersion) = \"string\")"
+			],
+			"extractVersion": "^v?(?<version>.+)$"
+		},
+		{
 			"matchDatasources": [
 				"github-tags"
 			],

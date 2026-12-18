@@ -204,6 +204,31 @@
 			matchPackageNames: ["@risu729/**"],
 			minimumReleaseAge: "0 days",
 		},
+		// strip the v from mise tools looked up as GitHub releases
+		{
+			// Renovate looks up a mise registry tool with a github backend (such as jactionlint) and the
+			// static rumdl entry as GitHub releases without an extractVersion, so versions are raw tags
+			// such as v2.7.2. semver-coerced drops the v only when currentVersion is "v" + currentValue,
+			// but the lookup passes the mise.lock version as currentVersion, which mise records without
+			// the v, so `jactionlint = "2.0.2"` was updated to "v2.1.0" (risu729/dotfiles#4518).
+			// mise reads tags without the v as well, and the aqua backend strips it the same way.
+			// Match only lookups with no extractVersion, so tools whose tags need their own pattern
+			// (bun's bun-v tags, a version_prefix option) keep it. ubi keeps a v that the current value
+			// has, as Renovate's ubi config does. Remove this rule once Renovate strips the v itself.
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L272-L287
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L134-L152
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L292-L326
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/upgradeable-tooling.ts#L450-L456
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L533
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/workers/repository/process/lookup/index.ts#L468
+			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/versioning/semver-coerced/index.ts#L136-L145
+			// ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/github.rs#L3984-L3989
+			matchManagers: ["mise"],
+			matchDatasources: ["github-releases"],
+			matchDepNames: ["!/^ubi:/"],
+			matchJsonata: ['$not($type(extractVersion) = "string")'],
+			extractVersion: "^v?(?<version>.+)$",
+		},
 		// extract versions from oxc monorepo tags
 		{
 			// Renovate resolves the mise registry tools oxlint and oxfmt to their aqua backends
