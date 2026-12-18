@@ -169,7 +169,7 @@
 				"github-releases"
 			],
 			"matchDepNames": [
-				"!/^ubi:/"
+				"/^(?:github:)?[^:]+$/"
 			],
 			"matchJsonata": [
 				"$not($type(extractVersion) = \"string\")"

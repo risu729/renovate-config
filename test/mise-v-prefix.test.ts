@@ -11,7 +11,7 @@ test("mise GitHub release lookups without an extractVersion strip the v", () => 
 	expect(rule).toEqual({
 		extractVersion: expect.any(String),
 		matchDatasources: ["github-releases"],
-		matchDepNames: ["!/^ubi:/"],
+		matchDepNames: ["/^(?:github:)?[^:]+$/"],
 		matchJsonata: [expect.any(String)],
 		matchManagers: ["mise"],
 	});

@@ -213,8 +213,9 @@
 			// the v, so `jactionlint = "2.0.2"` was updated to "v2.1.0" (risu729/dotfiles#4518).
 			// mise reads tags without the v as well, and the aqua backend strips it the same way.
 			// Match only lookups with no extractVersion, so tools whose tags need their own pattern
-			// (bun's bun-v tags, a version_prefix option) keep it. ubi keeps a v that the current value
-			// has, as Renovate's ubi config does. Remove this rule once Renovate strips the v itself.
+			// (bun's bun-v tags, a version_prefix option) keep it, and only registry tools and github:
+			// tools: mise's spm backend checks out the tag as written, and Renovate's ubi config keeps
+			// a v that the current value has. Remove this rule once Renovate strips the v itself.
 			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L272-L287
 			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L134-L152
 			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L292-L326
@@ -223,9 +224,10 @@
 			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/workers/repository/process/lookup/index.ts#L468
 			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/versioning/semver-coerced/index.ts#L136-L145
 			// ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/github.rs#L3984-L3989
+			// ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/spm.rs#L578-L579
 			matchManagers: ["mise"],
 			matchDatasources: ["github-releases"],
-			matchDepNames: ["!/^ubi:/"],
+			matchDepNames: ["/^(?:github:)?[^:]+$/"],
 			matchJsonata: ['$not($type(extractVersion) = "string")'],
 			extractVersion: "^v?(?<version>.+)$",
 		},

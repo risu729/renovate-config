@@ -49,6 +49,7 @@ const config = mergeChildConfig(getConfig(), resolved.config);
 const releaseTimestamp = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const tags: Record<string, string[]> = {
 	"example/prefixed": ["release-1.0.0", "release-1.1.0"],
+	"example/spm": ["v2.3.0", "v2.4.0"],
 	"example/ubi": ["v1.0.0", "v1.1.0"],
 	"jdx/jactionlint": ["v2.7.1", "v2.7.2"],
 	"oven-sh/bun": ["bun-v1.4.4", "bun-v1.4.5"],
@@ -70,8 +71,10 @@ const cases: Record<string, { lockedVersion: string; newValue: string }> = {
 	"github:xd009642/tarpaulin": { lockedVersion: "0.38.1", newValue: "0.38.2" },
 	// A mise registry tool that Renovate looks up through its github backend
 	jactionlint: { lockedVersion: "2.7.1", newValue: "2.7.2" },
-	// Renovate's static entry; an existing v is dropped
+	// Renovate's static entry; the aqua backend locks the version as written, and the v is dropped
 	rumdl: { lockedVersion: "v0.4.1", newValue: "0.4.2" },
+	// The spm backend checks out the tag as written
+	"spm:example/spm": { lockedVersion: "v2.3.0", newValue: "v2.4.0" },
 	// Ubi keeps the v of the current value
 	"ubi:example/ubi": { lockedVersion: "v1.0.0", newValue: "v1.1.0" },
 };
@@ -83,6 +86,7 @@ bun = "1.4.4"
 "github:xd009642/tarpaulin" = "0.38.1"
 jactionlint = "2.7.1"
 rumdl = "v0.4.1"
+"spm:example/spm" = "v2.3.0"
 "ubi:example/ubi" = "v1.0.0"
 `,
 	"mise.toml",
