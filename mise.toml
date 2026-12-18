@@ -6,7 +6,7 @@ min_version = "2026.11.15"
 [tools]
 hk = "2.17.0"
 bun = "1.4.5"
-node = "26.15.0"
+node = "26.15.1"
 "npm:semantic-release" = "26.0.2"
 oxlint = "1.98.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.83.0"
