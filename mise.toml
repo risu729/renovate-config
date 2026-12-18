@@ -24,6 +24,8 @@ json5 = "2.2.3"
 "npm:typescript" = "7.0.2"
 
 [settings]
+# Create mise.lock for new configs as well (unset only maintains existing ones).
+# Lock Linux x64 for CI and macOS arm64 for local development only.
 lockfile = true
 lockfile_platforms = ["linux-x64", "macos-arm64"]
 experimental = true
