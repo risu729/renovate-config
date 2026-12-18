@@ -11,7 +11,8 @@
 	],
 	"ignorePresets": [
 		":ignoreModulesAndTests",
-		"security:minimumReleaseAgeNpm"
+		"security:minimumReleaseAgeNpm",
+		"helpers:pinGitHubActionDigests"
 	],
 	"minimumReleaseAge": "1 day",
 	"minimumReleaseAgeBehaviour": "timestamp-optional",
