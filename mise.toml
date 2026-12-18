@@ -34,8 +34,37 @@ auto_install_disable_tools = ["npm:renovate"]
 [settings.task]
 source_freshness_hash_contents = true
 
-[task_config]
-includes = ["tasks.toml"]
+[tasks.check]
+usage = '''
+flag "--lint" help="Run hk check instead of fix"
+'''
+run = """
+hk \
+  {% if usage.lint %}check{% else %}fix{% endif %} \
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
+  --all --no-progress --no-fail-fast
+"""
+description = "Run hk linters and formatters."
+
+[tasks.build]
+sources = ["src/default.json5", "mise.toml", "mise.lock"]
+outputs = ["default.json"]
+cache = { enabled = true, env = ["NODE_OPTIONS", "NODE_PATH"] }
+run = "json5 src/default.json5 --out-file default.json --space t && printf '\\n' >> default.json"
+description = "Build default.json from src/default.json5."
+
+[tasks."build:diff"]
+run = """
+json5 src/default.json5 --space t \
+  | awk '{ print }' \
+  | diff -u --label a/default.json --label b/default.json default.json -
+"""
+description = "Print a patch when default.json is not up to date."
+
+[tasks.test]
+depends = ["build"]
+run = ["bun test", "node --test test/*.integration.mts"]
+description = "Run tests."
 
 [deps.bun]
 auto = true
