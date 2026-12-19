@@ -24,7 +24,7 @@ betterleaks = "v2.0.3"
 pkl = "0.33.2"
 hadolint = "2.16.1"
 json5 = "2.2.3"
-"npm:typescript" = "7.0.2"
+"npm:typescript" = "7.1.2"
 
 [settings]
 # Create mise.lock for new configs as well (unset only maintains existing ones).
