@@ -115,6 +115,40 @@ or to use a specific version:
 }
 ```
 
+## Verifying a mise tool pin
+
+Pin the exact release in the consumer's mise configuration. Write the version
+without the release tag's leading `v`. For example, a release tagged `v2.7.2`
+should produce `jactionlint = "2.7.2"`. Keep an upstream tag prefix in the
+lookup or extraction rule. Keep the value written back to mise numeric for
+ordinary semantic versions.
+
+For every new tool or backend change, verify the entire update in an isolated
+checkout. A successful installation checks only the current version.
+
+1. Record the exact tool key, resolved backend, current version and a known
+   newer eligible version. If already current, use an older pin in a disposable
+   fixture. Match the consumer's preset version, package rules and platforms.
+2. Check native extraction. Verify the manager, dependency name, package name,
+   datasource and current value. Look for duplicate custom extraction.
+3. Check lookup against a real release or a representative fixture. For
+   example, `oxfmt_v0.83.0` belongs to oxfmt even though the repository also
+   releases oxlint. Include an unrelated tag as a negative control.
+4. Inspect the proposed edit. Preserve the backend and tool options. Confirm
+   that the version has no leading `v` and that release age, grouping and
+   automerge still match the intended dependency. A change from `mise` to
+   `jdx/mise` can change rule matching even when both find the same release.
+5. Regenerate the lockfile in the fixture. Review artifacts on every target,
+   install the new version and run the consumer's representative command.
+   A blocked cooldown or unavailable registry leaves the update unverified.
+
+Use the [native integration tests](test/mise.integration.mts) and
+[version-prefix cases](test/mise-v-prefix.integration.mts) for regression
+coverage. When a backend has a version pattern of its own, verify its output
+separately. The generic GitHub rule described above intentionally does not
+cover every backend. If the update fails, fix the narrowest responsible rule
+and test both a matching and an unaffected dependency.
+
 ## Development
 
 Run `mise run build` to build `default.json` from `src/default.json5`. The task
