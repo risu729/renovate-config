@@ -22,7 +22,7 @@ tombi = "1.12.0"
 rumdl = "v0.4.2"
 betterleaks = "v2.0.3"
 pkl = "0.33.2"
-hadolint = "2.16.1"
+hadolint = "2.17.0"
 json5 = "2.2.3"
 "npm:typescript" = "7.1.2"
 
