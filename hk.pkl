@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v9.0.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v9.0.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/helpers.pkl"
 
 local selected =
   helpers.pick(new Listing {
@@ -12,6 +12,9 @@ local selected =
     "rumdl"
     "ryl"
     "hadolint"
+    "repository"
+    "renovate-policy"
+    "renovate-config-validator"
     "hygiene"
     "mise"
     "betterleaks"
@@ -32,12 +35,14 @@ steps = (picked) {
     fix = "mise run build"
     exclusive = true // keep generated output stable before other steps inspect it
   }
-  ["renovate-config-validator"] = new Group {
+  // Exercise our default branch without waiting for a preset release.
+  ["renovate-policy"] = (picked["renovate-policy"]) {
+    env {
+      ["HK_CONFIG_RENOVATE_SELF"] = "1"
+    }
+  }
+  ["validate-preset"] = new Group {
     steps {
-      ["renovate-config-validator:repo"] = new Step {
-        glob = List(".github/renovate.json5")
-        check = "renovate-config-validator --strict"
-      }
       ["renovate-config-validator:src"] = new Step {
         glob = List("src/default.json5")
         depends = List("build")
