@@ -13,8 +13,8 @@ import renovateEntry from "./renovate-entry.mts";
 type Config = Record<string, unknown>;
 
 const executable =
-	process.env["RENOVATE_EXECUTABLE"] ??
-	execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
+  process.env["RENOVATE_EXECUTABLE"] ??
+  execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
 const renovateUrl = pathToFileURL(renovateEntry(executable));
 const loadRenovate = (path: string) => import(new URL(path, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
@@ -28,22 +28,22 @@ const effective: Config = mergeChildConfig(getConfig(), resolved.config);
 const rules = (effective["packageRules"] ?? []) as Config[];
 
 const matchesActions = (rule: Config): boolean => {
-	const depTypes = rule["matchDepTypes"];
-	return Array.isArray(depTypes) && (depTypes.includes("action") || depTypes.includes("workflow"));
+  const depTypes = rule["matchDepTypes"];
+  return Array.isArray(depTypes) && (depTypes.includes("action") || depTypes.includes("workflow"));
 };
 
 test("GitHub Actions are not pinned to digests", () => {
-	assert.notEqual(effective["pinDigests"], true);
-	const pinning = rules.filter((rule) => rule["pinDigests"] === true && matchesActions(rule));
-	assert.deepEqual(pinning, []);
+  assert.notEqual(effective["pinDigests"], true);
+  const pinning = rules.filter((rule) => rule["pinDigests"] === true && matchesActions(rule));
+  assert.deepEqual(pinning, []);
 });
 
 test("Docker images are still pinned to digests", () => {
-	const docker = rules.filter(
-		(rule) =>
-			rule["pinDigests"] === true &&
-			Array.isArray(rule["matchDatasources"]) &&
-			rule["matchDatasources"].includes("docker"),
-	);
-	assert.notDeepEqual(docker, []);
+  const docker = rules.filter(
+    (rule) =>
+      rule["pinDigests"] === true &&
+      Array.isArray(rule["matchDatasources"]) &&
+      rule["matchDatasources"].includes("docker"),
+  );
+  assert.notDeepEqual(docker, []);
 });

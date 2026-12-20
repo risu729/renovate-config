@@ -8,9 +8,9 @@ import path from "node:path";
 const shimTarget = /^# aube-bin-shim v\d+ target=(?<target>.+)$/mu;
 
 const renovateEntry = (executable: string): string => {
-	const script = realpathSync(executable);
-	const target = shimTarget.exec(readFileSync(script, "utf8"))?.groups?.["target"];
-	return target ? realpathSync(path.resolve(path.dirname(script), target)) : script;
+  const script = realpathSync(executable);
+  const target = shimTarget.exec(readFileSync(script, "utf8"))?.groups?.["target"];
+  return target ? realpathSync(path.resolve(path.dirname(script), target)) : script;
 };
 
 export default renovateEntry;

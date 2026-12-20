@@ -14,8 +14,8 @@ import renovateEntry from "./renovate-entry.mts";
 
 // Use the mise-pinned installation, like test/mise.integration.mts.
 const executable =
-	process.env["RENOVATE_EXECUTABLE"] ??
-	execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
+  process.env["RENOVATE_EXECUTABLE"] ??
+  execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
 const renovateUrl = pathToFileURL(renovateEntry(executable));
 const loadRenovate = (path: string) => import(new URL(path, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
@@ -25,17 +25,17 @@ const { resolveConfigPresets } = await loadRenovate("./config/presets/index.js")
 const { init } = await loadRenovate("./logger/index.js");
 const { extractPackageFile } = await loadRenovate("./modules/manager/mise/extract.js");
 const { GithubReleasesDatasource } = await loadRenovate(
-	"./modules/datasource/github-releases/index.js",
+  "./modules/datasource/github-releases/index.js",
 );
 const { lookupUpdates } = await loadRenovate("./workers/repository/process/lookup/index.js");
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
 
 interface Dependency {
-	currentValue: string;
-	datasource: string;
-	depName: string;
-	extractVersion?: string;
-	packageName: string;
+  currentValue: string;
+  datasource: string;
+  depName: string;
+  extractVersion?: string;
+  packageName: string;
 }
 
 await init();
@@ -48,39 +48,39 @@ const config = mergeChildConfig(getConfig(), resolved.config);
 // No request reaches GitHub: the datasource returns these tags.
 const releaseTimestamp = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const tags: Record<string, string[]> = {
-	"example/prefixed": ["release-1.0.0", "release-1.1.0"],
-	"example/spm": ["v2.3.0", "v2.4.0"],
-	"example/ubi": ["v1.0.0", "v1.1.0"],
-	"jdx/jactionlint": ["v2.7.1", "v2.7.2"],
-	"oven-sh/bun": ["bun-v1.4.4", "bun-v1.4.5"],
-	"rvben/rumdl": ["v0.4.1", "v0.4.2"],
-	"xd009642/tarpaulin": ["0.38.1", "0.38.2"],
+  "example/prefixed": ["release-1.0.0", "release-1.1.0"],
+  "example/spm": ["v2.3.0", "v2.4.0"],
+  "example/ubi": ["v1.0.0", "v1.1.0"],
+  "jdx/jactionlint": ["v2.7.1", "v2.7.2"],
+  "oven-sh/bun": ["bun-v1.4.4", "bun-v1.4.5"],
+  "rvben/rumdl": ["v0.4.1", "v0.4.2"],
+  "xd009642/tarpaulin": ["0.38.1", "0.38.2"],
 };
 GithubReleasesDatasource.prototype.getReleases = ({ packageName }: { packageName: string }) =>
-	Promise.resolve({
-		releases: (tags[packageName] ?? []).map((version) => ({ releaseTimestamp, version })),
-	});
+  Promise.resolve({
+    releases: (tags[packageName] ?? []).map((version) => ({ releaseTimestamp, version })),
+  });
 
 // Each tool with the version mise records in mise.lock and the value Renovate should write.
 // Without the preset rule, jactionlint would get v2.7.2 and rumdl v0.4.2.
 const cases: Record<string, { lockedVersion: string; newValue: string }> = {
-	// Tools with their own extractVersion keep it
-	bun: { lockedVersion: "1.4.4", newValue: "1.4.5" },
-	"github:example/prefixed": { lockedVersion: "1.0.0", newValue: "1.1.0" },
-	// Tags without a v
-	"github:xd009642/tarpaulin": { lockedVersion: "0.38.1", newValue: "0.38.2" },
-	// A mise registry tool that Renovate looks up through its github backend
-	jactionlint: { lockedVersion: "2.7.1", newValue: "2.7.2" },
-	// Renovate's static entry; the aqua backend locks the version as written, and the v is dropped
-	rumdl: { lockedVersion: "v0.4.1", newValue: "0.4.2" },
-	// The spm backend checks out the tag as written
-	"spm:example/spm": { lockedVersion: "v2.3.0", newValue: "v2.4.0" },
-	// Ubi keeps the v of the current value
-	"ubi:example/ubi": { lockedVersion: "v1.0.0", newValue: "v1.1.0" },
+  // Tools with their own extractVersion keep it
+  bun: { lockedVersion: "1.4.4", newValue: "1.4.5" },
+  "github:example/prefixed": { lockedVersion: "1.0.0", newValue: "1.1.0" },
+  // Tags without a v
+  "github:xd009642/tarpaulin": { lockedVersion: "0.38.1", newValue: "0.38.2" },
+  // A mise registry tool that Renovate looks up through its github backend
+  jactionlint: { lockedVersion: "2.7.1", newValue: "2.7.2" },
+  // Renovate's static entry; the aqua backend locks the version as written, and the v is dropped
+  rumdl: { lockedVersion: "v0.4.1", newValue: "0.4.2" },
+  // The spm backend checks out the tag as written
+  "spm:example/spm": { lockedVersion: "v2.3.0", newValue: "v2.4.0" },
+  // Ubi keeps the v of the current value
+  "ubi:example/ubi": { lockedVersion: "v1.0.0", newValue: "v1.1.0" },
 };
 
 const extracted: { deps: Dependency[] } | null = await extractPackageFile(
-	`[tools]
+  `[tools]
 bun = "1.4.4"
 "github:example/prefixed" = { version = "1.0.0", version_prefix = "release-" }
 "github:xd009642/tarpaulin" = "0.38.1"
@@ -89,38 +89,38 @@ rumdl = "v0.4.1"
 "spm:example/spm" = "v2.3.0"
 "ubi:example/ubi" = "v1.0.0"
 `,
-	"mise.toml",
-	{},
+  "mise.toml",
+  {},
 );
 assert.ok(extracted);
 
 test("mise looks up every case as GitHub releases", () => {
-	assert.deepEqual(
-		extracted.deps.map(({ datasource, depName }) => [depName, datasource]),
-		Object.keys(cases).map((depName) => [depName, "github-releases"]),
-	);
+  assert.deepEqual(
+    extracted.deps.map(({ datasource, depName }) => [depName, datasource]),
+    Object.keys(cases).map((depName) => [depName, "github-releases"]),
+  );
 });
 
 test("mise versions keep or drop the v as mise records them", async () => {
-	for (const dependency of extracted.deps) {
-		const expected = cases[dependency.depName];
-		assert.ok(expected, dependency.depName);
-		const dependencyConfig = await applyPackageRules(
-			mergeChildConfig(config, {
-				...dependency,
-				lockedVersion: expected.lockedVersion,
-				manager: "mise",
-				packageFile: "mise.toml",
-			}),
-			"test",
-		);
-		const lookup = await lookupUpdates(dependencyConfig);
-		const { err, val } = lookup.unwrap();
-		assert.ifError(err);
-		assert.deepEqual(
-			val.updates.map(({ newValue }: { newValue: string }) => newValue),
-			[expected.newValue],
-			dependency.depName,
-		);
-	}
+  for (const dependency of extracted.deps) {
+    const expected = cases[dependency.depName];
+    assert.ok(expected, dependency.depName);
+    const dependencyConfig = await applyPackageRules(
+      mergeChildConfig(config, {
+        ...dependency,
+        lockedVersion: expected.lockedVersion,
+        manager: "mise",
+        packageFile: "mise.toml",
+      }),
+      "test",
+    );
+    const lookup = await lookupUpdates(dependencyConfig);
+    const { err, val } = lookup.unwrap();
+    assert.ifError(err);
+    assert.deepEqual(
+      val.updates.map(({ newValue }: { newValue: string }) => newValue),
+      [expected.newValue],
+      dependency.depName,
+    );
+  }
 });

@@ -12,8 +12,8 @@ import renovateEntry from "./renovate-entry.mts";
 
 // Use the mise-pinned installation, like test/mise.integration.mts.
 const executable =
-	process.env["RENOVATE_EXECUTABLE"] ??
-	execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
+  process.env["RENOVATE_EXECUTABLE"] ??
+  execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
 const renovateUrl = pathToFileURL(renovateEntry(executable));
 const loadRenovate = (path: string) => import(new URL(path, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
@@ -27,10 +27,10 @@ const { lookupUpdates } = await loadRenovate("./workers/repository/process/looku
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
 
 interface Dependency {
-	currentValue: string;
-	datasource: string;
-	depName: string;
-	packageName: string;
+  currentValue: string;
+  datasource: string;
+  depName: string;
+  packageName: string;
 }
 
 await init();
@@ -44,54 +44,54 @@ const config = mergeChildConfig(getConfig(), resolved.config);
 const releaseTimestamp = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const requested: string[] = [];
 CondaDatasource.prototype.getReleases = ({
-	packageName,
-	registryUrl,
+  packageName,
+  registryUrl,
 }: {
-	packageName: string;
-	registryUrl: string;
+  packageName: string;
+  registryUrl: string;
 }) => {
-	// Renovate trims the trailing slash of a registry URL and joins the package name to it.
-	const url = `${registryUrl.replace(/\/$/u, "")}/${packageName}`;
-	requested.push(url);
-	if (url !== "https://api.anaconda.org/package/conda-forge/tippecanoe") {
-		// oxlint-disable-next-line unicorn/no-null -- Renovate's datasources return null for no package
-		return Promise.resolve(null);
-	}
-	return Promise.resolve({
-		releases: ["2.78.0", "2.79.0", "2.80.0"].map((version) => ({ releaseTimestamp, version })),
-	});
+  // Renovate trims the trailing slash of a registry URL and joins the package name to it.
+  const url = `${registryUrl.replace(/\/$/u, "")}/${packageName}`;
+  requested.push(url);
+  if (url !== "https://api.anaconda.org/package/conda-forge/tippecanoe") {
+    // oxlint-disable-next-line unicorn/no-null -- Renovate's datasources return null for no package
+    return Promise.resolve(null);
+  }
+  return Promise.resolve({
+    releases: ["2.78.0", "2.79.0", "2.80.0"].map((version) => ({ releaseTimestamp, version })),
+  });
 };
 
 const extracted: { deps: Dependency[] } | null = await extractPackageFile(
-	`[tools]
+  `[tools]
 "conda:tippecanoe" = "2.79.0"
 `,
-	"mise.toml",
-	{},
+  "mise.toml",
+  {},
 );
 assert.ok(extracted);
 const [dependency] = extracted.deps;
 assert.ok(dependency);
 
 test("mise passes the bare conda package name to the conda datasource", () => {
-	assert.partialDeepStrictEqual(dependency, {
-		datasource: "conda",
-		depName: "conda:tippecanoe",
-		packageName: "tippecanoe",
-	});
+  assert.partialDeepStrictEqual(dependency, {
+    datasource: "conda",
+    depName: "conda:tippecanoe",
+    packageName: "tippecanoe",
+  });
 });
 
 test("a mise conda tool updates from its conda-forge package", async () => {
-	const dependencyConfig = await applyPackageRules(
-		mergeChildConfig(config, { ...dependency, manager: "mise", packageFile: "mise.toml" }),
-		"test",
-	);
-	const lookup = await lookupUpdates(dependencyConfig);
-	const { err, val } = lookup.unwrap();
-	assert.ifError(err);
-	assert.deepEqual(
-		val.updates.map(({ newValue }: { newValue: string }) => newValue),
-		["2.80.0"],
-	);
-	assert.deepEqual(requested, ["https://api.anaconda.org/package/conda-forge/tippecanoe"]);
+  const dependencyConfig = await applyPackageRules(
+    mergeChildConfig(config, { ...dependency, manager: "mise", packageFile: "mise.toml" }),
+    "test",
+  );
+  const lookup = await lookupUpdates(dependencyConfig);
+  const { err, val } = lookup.unwrap();
+  assert.ifError(err);
+  assert.deepEqual(
+    val.updates.map(({ newValue }: { newValue: string }) => newValue),
+    ["2.80.0"],
+  );
+  assert.deepEqual(requested, ["https://api.anaconda.org/package/conda-forge/tippecanoe"]);
 });

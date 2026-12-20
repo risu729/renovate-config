@@ -1,27 +1,27 @@
 {
-	// ref: https://docs.renovatebot.com/configuration-options/
-	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: ["github>risu729/renovate-config"],
-	// ref: https://docs.renovatebot.com/modules/manager/regex/#advanced-capture
-	customManagers: [
-		{
-			customType: "regex",
-			managerFilePatterns: ["/^README.md$/"],
-			matchStrings: ["github>risu729/renovate-config#(?<currentValue>[0-9.]+)"],
-			datasourceTemplate: "github-releases",
-			depNameTemplate: "risu729/renovate-config",
-		},
-	],
-	packageRules: [
-		{
-			// Fixed parser inputs, not installed tools; preserve their regression expectations.
-			matchFileNames: ["test/fixtures/cargo-dist/**", "test/fixtures/mise/**"],
-			enabled: false,
-		},
-		{
-			matchFileNames: ["README.md"],
-			// enable automerge for docs
-			automerge: true,
-		},
-	],
+  // ref: https://docs.renovatebot.com/configuration-options/
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>risu729/renovate-config"],
+  // ref: https://docs.renovatebot.com/modules/manager/regex/#advanced-capture
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^README.md$/"],
+      matchStrings: ["github>risu729/renovate-config#(?<currentValue>[0-9.]+)"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "risu729/renovate-config",
+    },
+  ],
+  packageRules: [
+    {
+      // Fixed parser inputs, not installed tools; preserve their regression expectations.
+      matchFileNames: ["test/fixtures/cargo-dist/**", "test/fixtures/mise/**"],
+      enabled: false,
+    },
+    {
+      matchFileNames: ["README.md"],
+      // enable automerge for docs
+      automerge: true,
+    },
+  ],
 }

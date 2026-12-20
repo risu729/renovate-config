@@ -17,8 +17,8 @@ import renovateEntry from "./renovate-entry.mts";
 
 // Use the mise-pinned installation, like test/mise.integration.mts.
 const executable =
-	process.env["RENOVATE_EXECUTABLE"] ??
-	execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
+  process.env["RENOVATE_EXECUTABLE"] ??
+  execFileSync("mise", ["which", "renovate"], { encoding: "utf8" }).trim();
 const renovateUrl = pathToFileURL(renovateEntry(executable));
 const loadRenovate = (modulePath: string) => import(new URL(modulePath, renovateUrl).href);
 const { getConfig } = await loadRenovate("./config/defaults.js");
@@ -28,7 +28,7 @@ const { resolveConfigPresets } = await loadRenovate("./config/presets/index.js")
 const { init } = await loadRenovate("./logger/index.js");
 const { extractPackageFile } = await loadRenovate("./modules/manager/custom/regex/index.js");
 const { GithubReleasesDatasource } = await loadRenovate(
-	"./modules/datasource/github-releases/index.js",
+  "./modules/datasource/github-releases/index.js",
 );
 const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js");
 const { getMatchingFiles } = await loadRenovate("./workers/repository/extract/file-match.js");
@@ -37,15 +37,15 @@ const { doAutoReplace } = await loadRenovate("./workers/repository/update/branch
 const { branchifyUpgrades } = await loadRenovate("./workers/repository/updates/branchify.js");
 
 interface Dependency {
-	currentValue: string;
-	datasource: string;
-	depName: string;
-	packageName: string;
+  currentValue: string;
+  datasource: string;
+  depName: string;
+  packageName: string;
 }
 
 interface Upgrade {
-	newValue: string;
-	packageFile: string;
+  newValue: string;
+  packageFile: string;
 }
 
 await init();
@@ -56,14 +56,14 @@ GlobalConfig.set({ dryRun: "full", localDir, platform: "github" });
 const resolved = await resolveConfigPresets(preset);
 const config = mergeChildConfig(getConfig(), resolved.config);
 Object.assign(config, {
-	errors: [],
-	repoIsOnboarded: true,
-	semanticCommits: "disabled",
-	warnings: [],
+  errors: [],
+  repoIsOnboarded: true,
+  semanticCommits: "disabled",
+  warnings: [],
 });
 
 const manager = preset.customManagers.find(
-	({ depNameTemplate }) => depNameTemplate === "hk-config",
+  ({ depNameTemplate }) => depNameTemplate === "hk-config",
 );
 assert.ok(manager);
 const managerConfig = { ...manager, manager: "regex" };
@@ -73,105 +73,105 @@ const managerConfig = { ...manager, manager: "regex" };
 const releaseTimestamp = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const requested: string[] = [];
 GithubReleasesDatasource.prototype.getReleases = ({ packageName }: { packageName: string }) => {
-	requested.push(packageName);
-	return Promise.resolve({
-		releases: ["v4.4.0", "v4.4.1", "v4.5.0", "v4.6.0"].map((version) => ({
-			releaseTimestamp,
-			version,
-		})),
-	});
+  requested.push(packageName);
+  return Promise.resolve({
+    releases: ["v4.4.0", "v4.4.1", "v4.5.0", "v4.6.0"].map((version) => ({
+      releaseTimestamp,
+      version,
+    })),
+  });
 };
 
 const files = {
-	"hk.pkl": `amends "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/presets.pkl"
+  "hk.pkl": `amends "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/presets.pkl"
 import "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/helpers.pkl"
 `,
-	"tombi.toml": `#:schema tombi://www.schemastore.org/tombi.json
+  "tombi.toml": `#:schema tombi://www.schemastore.org/tombi.json
 extends = ["https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/tombi.toml"]
 `,
 };
 
 const extractFile = (packageFile: keyof typeof files) => {
-	const extracted: { deps: Dependency[] } | null = extractPackageFile(
-		files[packageFile],
-		packageFile,
-		managerConfig,
-	);
-	assert.ok(extracted, packageFile);
-	return extracted;
+  const extracted: { deps: Dependency[] } | null = extractPackageFile(
+    files[packageFile],
+    packageFile,
+    managerConfig,
+  );
+  assert.ok(extracted, packageFile);
+  return extracted;
 };
 
 test("the hk-config manager scans hk.pkl and every tombi config file", () => {
-	assert.deepEqual(
-		getMatchingFiles(managerConfig, [
-			".config/tombi.toml",
-			".tombi.toml",
-			"Cargo.toml",
-			"hk.pkl",
-			"mise.toml",
-			"packages/app/tombi.toml",
-			"pyproject.toml",
-			"tombi.toml",
-		]),
-		[".config/tombi.toml", ".tombi.toml", "hk.pkl", "packages/app/tombi.toml", "tombi.toml"],
-	);
+  assert.deepEqual(
+    getMatchingFiles(managerConfig, [
+      ".config/tombi.toml",
+      ".tombi.toml",
+      "Cargo.toml",
+      "hk.pkl",
+      "mise.toml",
+      "packages/app/tombi.toml",
+      "pyproject.toml",
+      "tombi.toml",
+    ]),
+    [".config/tombi.toml", ".tombi.toml", "hk.pkl", "packages/app/tombi.toml", "tombi.toml"],
+  );
 });
 
 test("tombi.toml yields the same hk-config dependency as hk.pkl", () => {
-	const dependency = {
-		currentValue: "4.4.1",
-		datasource: "github-releases",
-		depName: "hk-config",
-		packageName: "risu729/hk-config",
-	};
-	assert.partialDeepStrictEqual(extractFile("tombi.toml").deps, [dependency]);
-	assert.partialDeepStrictEqual(extractFile("hk.pkl").deps, [dependency, dependency]);
+  const dependency = {
+    currentValue: "4.4.1",
+    datasource: "github-releases",
+    depName: "hk-config",
+    packageName: "risu729/hk-config",
+  };
+  assert.partialDeepStrictEqual(extractFile("tombi.toml").deps, [dependency]);
+  assert.partialDeepStrictEqual(extractFile("hk.pkl").deps, [dependency, dependency]);
 });
 
 const lookupFile = async (packageFile: keyof typeof files) => {
-	const extracted = extractFile(packageFile);
-	const deps = [];
-	for (const dependency of extracted.deps) {
-		const dependencyConfig = await applyPackageRules(
-			mergeChildConfig(config, { ...extracted, ...dependency, ...managerConfig, packageFile }),
-			"test",
-		);
-		assert.equal(dependencyConfig.groupName, "hk-config");
-		const lookup = await lookupUpdates(dependencyConfig);
-		const { err, val } = lookup.unwrap();
-		assert.ifError(err);
-		deps.push({ ...dependency, updates: val.updates });
-	}
-	return { ...extracted, deps, packageFile };
+  const extracted = extractFile(packageFile);
+  const deps = [];
+  for (const dependency of extracted.deps) {
+    const dependencyConfig = await applyPackageRules(
+      mergeChildConfig(config, { ...extracted, ...dependency, ...managerConfig, packageFile }),
+      "test",
+    );
+    assert.equal(dependencyConfig.groupName, "hk-config");
+    const lookup = await lookupUpdates(dependencyConfig);
+    const { err, val } = lookup.unwrap();
+    assert.ifError(err);
+    deps.push({ ...dependency, updates: val.updates });
+  }
+  return { ...extracted, deps, packageFile };
 };
 
 const makeBranch = async () => {
-	const packageFiles = [await lookupFile("hk.pkl"), await lookupFile("tombi.toml")];
-	const { branches } = await branchifyUpgrades(config, { regex: packageFiles });
-	const hkConfigBranches = branches.filter(
-		({ branchName }: { branchName: string }) => branchName === "renovate/hk-config",
-	);
-	assert.equal(hkConfigBranches.length, 1);
-	const [branch] = hkConfigBranches;
-	return branch;
+  const packageFiles = [await lookupFile("hk.pkl"), await lookupFile("tombi.toml")];
+  const { branches } = await branchifyUpgrades(config, { regex: packageFiles });
+  const hkConfigBranches = branches.filter(
+    ({ branchName }: { branchName: string }) => branchName === "renovate/hk-config",
+  );
+  assert.equal(hkConfigBranches.length, 1);
+  const [branch] = hkConfigBranches;
+  return branch;
 };
 
 test("one hk-config branch updates the pins in hk.pkl and tombi.toml", async () => {
-	const branch = await makeBranch();
-	assert.deepEqual([...new Set(requested)], ["risu729/hk-config"]);
-	assert.deepEqual(
-		branch.upgrades
-			.map(({ newValue, packageFile }: Upgrade) => `${packageFile} ${newValue}`)
-			.toSorted(),
-		["hk.pkl 4.6.0", "hk.pkl 4.6.0", "tombi.toml 4.6.0"],
-	);
+  const branch = await makeBranch();
+  assert.deepEqual([...new Set(requested)], ["risu729/hk-config"]);
+  assert.deepEqual(
+    branch.upgrades
+      .map(({ newValue, packageFile }: Upgrade) => `${packageFile} ${newValue}`)
+      .toSorted(),
+    ["hk.pkl 4.6.0", "hk.pkl 4.6.0", "tombi.toml 4.6.0"],
+  );
 });
 
 test("the hk-config branch rewrites the tagged URL in tombi.toml", async () => {
-	const branch = await makeBranch();
-	const upgrade = branch.upgrades.find(({ packageFile }: Upgrade) => packageFile === "tombi.toml");
-	assert.equal(
-		await doAutoReplace(upgrade, files["tombi.toml"], false),
-		files["tombi.toml"].replace("/v4.4.1/", "/v4.6.0/"),
-	);
+  const branch = await makeBranch();
+  const upgrade = branch.upgrades.find(({ packageFile }: Upgrade) => packageFile === "tombi.toml");
+  assert.equal(
+    await doAutoReplace(upgrade, files["tombi.toml"], false),
+    files["tombi.toml"].replace("/v4.4.1/", "/v4.6.0/"),
+  );
 });

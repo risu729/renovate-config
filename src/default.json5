@@ -1,163 +1,163 @@
 {
-	// ref: https://docs.renovatebot.com/configuration-options/
-	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: [
-		"config:best-practices",
-		":pinVersions",
-		":automergeMinor",
-		":automergeDigest",
-		":prHourlyLimitNone",
-		":prConcurrentLimitNone",
-		"customManagers:biomeVersions",
-	],
-	ignorePresets: [
-		":ignoreModulesAndTests",
-		// replaced by the minimumReleaseAge below, which covers every datasource
-		"security:minimumReleaseAgeNpm",
-		// Workflows keep exact release tags in `uses:`, and `.github/workflows/actions.lock`
-		// (GitHub's workflow lockfile) records the commit each tag resolved to.
-		// ref: https://docs.renovatebot.com/modules/manager/github-actions/
-		"helpers:pinGitHubActionDigests",
-	],
-	// wait one day after a timestamped release before creating its update branch
-	// mise also refuses young tool versions when generating mise.lock (24h by default)
-	// ref: https://mise.jdx.dev/configuration/settings.html#minimum_release_age
-	minimumReleaseAge: "1 day",
-	// raise releases without a releaseTimestamp instead of holding them forever
-	// some datasources and update types (e.g. lockFileMaintenance) have none
-	// ref: https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour
-	minimumReleaseAgeBehaviour: "timestamp-optional",
-	labels: [
-		"dependencies",
-		"{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}",
-	],
-	// ref: https://docs.renovatebot.com/modules/manager/regex/#advanced-capture
-	customManagers: [
-		{
-			customType: "regex",
-			description: "Updates hk Pkl package imports",
-			managerFilePatterns: ["/(^|/)hk\\.pkl$/"],
-			datasourceTemplate: "github-releases",
-			depNameTemplate: "hk",
-			packageNameTemplate: "jdx/hk",
-			extractVersionTemplate: "^v(?<version>.+)$",
-			matchStrings: [
-				"package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#",
-			],
-			autoReplaceStringTemplate: "package://github.com/jdx/hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}#",
-		},
-		{
-			customType: "regex",
-			description: "Updates risu729 hk-config imports in hk.pkl and tombi.toml",
-			// Consumers extend the shared tombi.toml at the same release as presets.pkl, so both pins
-			// share this dependency name and move together in the hk-config branch.
-			// tombi reads .tombi.toml, tombi.toml and .config/tombi.toml from the project.
-			// ref: https://github.com/tombi-toml/tombi/blob/v1.12.0/rust/serde_tombi/src/config.rs#L35-L44
-			managerFilePatterns: ["/(^|/)hk\\.pkl$/", "/(^|/)\\.?tombi\\.toml$/"],
-			datasourceTemplate: "github-releases",
-			depNameTemplate: "hk-config",
-			packageNameTemplate: "risu729/hk-config",
-			extractVersionTemplate: "^v(?<version>.+)$",
-			matchStrings: [
-				"https://raw\\.githubusercontent\\.com/risu729/hk-config/v(?<currentValue>[^/]+)/",
-			],
-			autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/hk-config/v{{{newValue}}}/",
-		},
-		{
-			customType: "jsonata",
-			description: "Updates compatibility_date in wrangler.json",
-			managerFilePatterns: ["/(^|/)wrangler\\.jsonc?$/"],
-			fileFormat: "json",
-			datasourceTemplate: "custom.wrangler-compatibility-date",
-			depNameTemplate: "compatibility_date",
-			versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
-			matchStrings: ['{ "currentValue": compatibility_date }'],
-		},
-		{
-			customType: "jsonata",
-			description: "Updates compatibility_date in wrangler.toml",
-			managerFilePatterns: ["/(^|/)wrangler\\.toml$/"],
-			fileFormat: "toml",
-			datasourceTemplate: "custom.wrangler-compatibility-date",
-			depNameTemplate: "compatibility_date",
-			versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
-			matchStrings: ['{ "currentValue": compatibility_date }'],
-		},
-		{
-			customType: "regex",
-			description: "Updates compatibilityDate in cloudflare.config.ts",
-			// cf automatically discovers this filename only.
-			// ref: https://github.com/cloudflare/cf/blob/main/packages/cli/src/lib/project-settings.ts
-			managerFilePatterns: ["/(^|/)cloudflare\\.config\\.ts$/"],
-			datasourceTemplate: "custom.wrangler-compatibility-date",
-			depNameTemplate: "compatibility_date",
-			versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
-			// Consume comments and unrelated string literals without currentValue.
-			// Renovate skips those matches instead of updating examples inside them.
-			matchStrings: [
-				'//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|"compatibilityDate"|\'compatibilityDate\')\\s*:\\s*"(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})"|"(?:\\\\[\\s\\S]|[^"\\\\])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\])*\'|`(?:\\\\[\\s\\S]|[^`\\\\])*`',
-				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*'(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
-				"//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*`(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})`|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
-			],
-		},
-		{
-			customType: "jsonata",
-			description: "Updates the python option of pypi and pipx tools in mise config files",
-			// the files of Renovate's mise manager, without the legacy .rtx ones
-			// ref: https://github.com/renovatebot/renovate/blob/45.16.1/lib/modules/manager/mise/config-files.ts
-			managerFilePatterns: [
-				"**/.mise{,.*}.toml",
-				"**/mise{,.*}.toml",
-				"**/mise/config{,.*}.toml",
-				"**/.mise/config{,.*}.toml",
-				"**/.config/mise{,.*}.toml",
-				"**/.config/mise/mise{,.*}.toml",
-				"**/.config/mise/config{,.*}.toml",
-				"**/.config/mise/conf.d/*.toml",
-			],
-			fileFormat: "toml",
-			// Same package as the mise python tool, so the CPython packageRule below applies.
-			// Only x.y.0 tags count, so each Python minor is one version with its first release date.
-			// Keep the .0: python versioning returns the current value for a two-part new version,
-			// while an x.y.0 version updates an x.y pin to the new x.y.
-			datasourceTemplate: "github-tags",
-			packageNameTemplate: "python/cpython",
-			extractVersionTemplate: "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
-			// One dependency per tool, so each tool's Python moves in its own PR,
-			// separate from the python tool and from each other.
-			// ref: https://github.com/jdx/mise/blob/v2026.12.4/src/backend/pipx.rs
-			// Call $each on the tools path, so a file without [tools] gives no result. Renovate's
-			// jsonata 2.2.1 throws on $each(undefined), which Renovate reports as a repository problem.
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/package.json#L231
-			// ref: https://github.com/jsonata-js/jsonata/blob/v2.2.1/src/functions.js#L1829-L1832
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/custom/jsonata/utils.ts#L29-L37
-			matchStrings: [
-				'tools.$each(function($value, $tool) { $filter([$value], function($option) { $type($option) = "object" and $type($option.python) = "string" }).{ "depName": $tool & " python", "currentValue": python } })',
-			],
-		},
-		{
-			customType: "jsonata",
-			description: "Updates dist version in dist.toml",
-			managerFilePatterns: ["/(^|/)dist(?:-workspace)?\\.toml$/"],
-			fileFormat: "toml",
-			// Follow the binary releases used by mise; crates.io can lag behind.
-			datasourceTemplate: "github-releases",
-			depNameTemplate: "cargo-dist",
-			packageNameTemplate: "axodotdev/cargo-dist",
-			extractVersionTemplate: "^v(?<version>.+)$",
-			matchStrings: ['{ "currentValue": $.dist."cargo-dist-version" }'],
-		},
-	],
-	customDatasources: {
-		// Renovate does not support transformation of datasource versions, so custom datasource is needed
-		// ref: https://github.com/renovatebot/renovate/discussions/34671
-		"wrangler-compatibility-date": {
-			// compatibility_date is updated to the date of the release of miniflare
-			// ref: https://github.com/cloudflare/workers-sdk/blob/4ad6a6dbe84909ef687f4d05f1a7a4c2719859d6/packages/miniflare/src/plugins/core/index.ts#L371-L385
-			// minor version is the date in YYYYMMDD format
-			defaultRegistryUrlTemplate: "https://registry.npmjs.org/miniflare",
-			transformTemplates: [
-				'( \
+  // ref: https://docs.renovatebot.com/configuration-options/
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:best-practices",
+    ":pinVersions",
+    ":automergeMinor",
+    ":automergeDigest",
+    ":prHourlyLimitNone",
+    ":prConcurrentLimitNone",
+    "customManagers:biomeVersions",
+  ],
+  ignorePresets: [
+    ":ignoreModulesAndTests",
+    // replaced by the minimumReleaseAge below, which covers every datasource
+    "security:minimumReleaseAgeNpm",
+    // Workflows keep exact release tags in `uses:`, and `.github/workflows/actions.lock`
+    // (GitHub's workflow lockfile) records the commit each tag resolved to.
+    // ref: https://docs.renovatebot.com/modules/manager/github-actions/
+    "helpers:pinGitHubActionDigests",
+  ],
+  // wait one day after a timestamped release before creating its update branch
+  // mise also refuses young tool versions when generating mise.lock (24h by default)
+  // ref: https://mise.jdx.dev/configuration/settings.html#minimum_release_age
+  minimumReleaseAge: "1 day",
+  // raise releases without a releaseTimestamp instead of holding them forever
+  // some datasources and update types (e.g. lockFileMaintenance) have none
+  // ref: https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  labels: [
+    "dependencies",
+    "{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}",
+  ],
+  // ref: https://docs.renovatebot.com/modules/manager/regex/#advanced-capture
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Updates hk Pkl package imports",
+      managerFilePatterns: ["/(^|/)hk\\.pkl$/"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "hk",
+      packageNameTemplate: "jdx/hk",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      matchStrings: [
+        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#",
+      ],
+      autoReplaceStringTemplate: "package://github.com/jdx/hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}#",
+    },
+    {
+      customType: "regex",
+      description: "Updates risu729 hk-config imports in hk.pkl and tombi.toml",
+      // Consumers extend the shared tombi.toml at the same release as presets.pkl, so both pins
+      // share this dependency name and move together in the hk-config branch.
+      // tombi reads .tombi.toml, tombi.toml and .config/tombi.toml from the project.
+      // ref: https://github.com/tombi-toml/tombi/blob/v1.12.0/rust/serde_tombi/src/config.rs#L35-L44
+      managerFilePatterns: ["/(^|/)hk\\.pkl$/", "/(^|/)\\.?tombi\\.toml$/"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "hk-config",
+      packageNameTemplate: "risu729/hk-config",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      matchStrings: [
+        "https://raw\\.githubusercontent\\.com/risu729/hk-config/v(?<currentValue>[^/]+)/",
+      ],
+      autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/hk-config/v{{{newValue}}}/",
+    },
+    {
+      customType: "jsonata",
+      description: "Updates compatibility_date in wrangler.json",
+      managerFilePatterns: ["/(^|/)wrangler\\.jsonc?$/"],
+      fileFormat: "json",
+      datasourceTemplate: "custom.wrangler-compatibility-date",
+      depNameTemplate: "compatibility_date",
+      versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
+      matchStrings: ['{ "currentValue": compatibility_date }'],
+    },
+    {
+      customType: "jsonata",
+      description: "Updates compatibility_date in wrangler.toml",
+      managerFilePatterns: ["/(^|/)wrangler\\.toml$/"],
+      fileFormat: "toml",
+      datasourceTemplate: "custom.wrangler-compatibility-date",
+      depNameTemplate: "compatibility_date",
+      versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
+      matchStrings: ['{ "currentValue": compatibility_date }'],
+    },
+    {
+      customType: "regex",
+      description: "Updates compatibilityDate in cloudflare.config.ts",
+      // cf automatically discovers this filename only.
+      // ref: https://github.com/cloudflare/cf/blob/main/packages/cli/src/lib/project-settings.ts
+      managerFilePatterns: ["/(^|/)cloudflare\\.config\\.ts$/"],
+      datasourceTemplate: "custom.wrangler-compatibility-date",
+      depNameTemplate: "compatibility_date",
+      versioningTemplate: "regex:^(?<minor>[0-9]{4})-(?<patch>[0-9]{2})-(?<build>[0-9]{2})$",
+      // Consume comments and unrelated string literals without currentValue.
+      // Renovate skips those matches instead of updating examples inside them.
+      matchStrings: [
+        '//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|"compatibilityDate"|\'compatibilityDate\')\\s*:\\s*"(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})"|"(?:\\\\[\\s\\S]|[^"\\\\])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\])*\'|`(?:\\\\[\\s\\S]|[^`\\\\])*`',
+        "//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*'(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})'|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
+        "//[^\\r\\n]*|/\\*[\\s\\S]*?\\*/|(?:^|[,{\\r\\n])[ \\t]*(?:compatibilityDate|\"compatibilityDate\"|'compatibilityDate')\\s*:\\s*`(?<currentValue>[0-9]{4}-[0-9]{2}-[0-9]{2})`|\"(?:\\\\[\\s\\S]|[^\"\\\\])*\"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|`(?:\\\\[\\s\\S]|[^`\\\\])*`",
+      ],
+    },
+    {
+      customType: "jsonata",
+      description: "Updates the python option of pypi and pipx tools in mise config files",
+      // the files of Renovate's mise manager, without the legacy .rtx ones
+      // ref: https://github.com/renovatebot/renovate/blob/45.16.1/lib/modules/manager/mise/config-files.ts
+      managerFilePatterns: [
+        "**/.mise{,.*}.toml",
+        "**/mise{,.*}.toml",
+        "**/mise/config{,.*}.toml",
+        "**/.mise/config{,.*}.toml",
+        "**/.config/mise{,.*}.toml",
+        "**/.config/mise/mise{,.*}.toml",
+        "**/.config/mise/config{,.*}.toml",
+        "**/.config/mise/conf.d/*.toml",
+      ],
+      fileFormat: "toml",
+      // Same package as the mise python tool, so the CPython packageRule below applies.
+      // Only x.y.0 tags count, so each Python minor is one version with its first release date.
+      // Keep the .0: python versioning returns the current value for a two-part new version,
+      // while an x.y.0 version updates an x.y pin to the new x.y.
+      datasourceTemplate: "github-tags",
+      packageNameTemplate: "python/cpython",
+      extractVersionTemplate: "^v(?<version>[0-9]+\\.[0-9]+\\.0)$",
+      // One dependency per tool, so each tool's Python moves in its own PR,
+      // separate from the python tool and from each other.
+      // ref: https://github.com/jdx/mise/blob/v2026.12.4/src/backend/pipx.rs
+      // Call $each on the tools path, so a file without [tools] gives no result. Renovate's
+      // jsonata 2.2.1 throws on $each(undefined), which Renovate reports as a repository problem.
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/package.json#L231
+      // ref: https://github.com/jsonata-js/jsonata/blob/v2.2.1/src/functions.js#L1829-L1832
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/custom/jsonata/utils.ts#L29-L37
+      matchStrings: [
+        'tools.$each(function($value, $tool) { $filter([$value], function($option) { $type($option) = "object" and $type($option.python) = "string" }).{ "depName": $tool & " python", "currentValue": python } })',
+      ],
+    },
+    {
+      customType: "jsonata",
+      description: "Updates dist version in dist.toml",
+      managerFilePatterns: ["/(^|/)dist(?:-workspace)?\\.toml$/"],
+      fileFormat: "toml",
+      // Follow the binary releases used by mise; crates.io can lag behind.
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "cargo-dist",
+      packageNameTemplate: "axodotdev/cargo-dist",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      matchStrings: ['{ "currentValue": $.dist."cargo-dist-version" }'],
+    },
+  ],
+  customDatasources: {
+    // Renovate does not support transformation of datasource versions, so custom datasource is needed
+    // ref: https://github.com/renovatebot/renovate/discussions/34671
+    "wrangler-compatibility-date": {
+      // compatibility_date is updated to the date of the release of miniflare
+      // ref: https://github.com/cloudflare/workers-sdk/blob/4ad6a6dbe84909ef687f4d05f1a7a4c2719859d6/packages/miniflare/src/plugins/core/index.ts#L371-L385
+      // minor version is the date in YYYYMMDD format
+      defaultRegistryUrlTemplate: "https://registry.npmjs.org/miniflare",
+      transformTemplates: [
+        '( \
 						$latest := $lookup(versions, `dist-tags`.latest); \
 						$transform_version_to_date := \
 								/* use latest major version */ \
@@ -192,218 +192,218 @@
 									~> $reverse() \
 						} \
 				)',
-			],
-		},
-	},
-	packageRules: [
-		{
-			description: "Allow immediate updates for my GitHub releases and tags",
-			matchDatasources: ["github-releases", "github-tags"],
-			matchPackageNames: ["risu729/**"],
-			minimumReleaseAge: "0 days",
-		},
-		{
-			description: "Allow immediate updates for my npm packages",
-			matchDatasources: ["npm"],
-			matchPackageNames: ["@risu729/**"],
-			minimumReleaseAge: "0 days",
-		},
-		// strip the v from mise tools looked up as GitHub releases
-		{
-			// Renovate looks up a mise registry tool with a github backend (such as jactionlint) and the
-			// static rumdl entry as GitHub releases without an extractVersion, so versions are raw tags
-			// such as v2.7.2. semver-coerced drops the v only when currentVersion is "v" + currentValue,
-			// but the lookup passes the mise.lock version as currentVersion, which mise records without
-			// the v, so `jactionlint = "2.0.2"` was updated to "v2.1.0" (risu729/dotfiles#4518).
-			// mise reads tags without the v as well, and the aqua backend strips it the same way.
-			// Match only lookups with no extractVersion, so tools whose tags need their own pattern
-			// (bun's bun-v tags, a version_prefix option) keep it, and only registry tools and github:
-			// tools: mise's spm backend checks out the tag as written, and Renovate's ubi config keeps
-			// a v that the current value has. Remove this rule once Renovate strips the v itself.
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L272-L287
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L134-L152
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L292-L326
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/upgradeable-tooling.ts#L450-L456
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L533
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/workers/repository/process/lookup/index.ts#L468
-			// ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/versioning/semver-coerced/index.ts#L136-L145
-			// ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/github.rs#L3984-L3989
-			// ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/spm.rs#L578-L579
-			matchManagers: ["mise"],
-			matchDatasources: ["github-releases"],
-			matchDepNames: ["/^(?:github:)?[^:]+$/"],
-			matchJsonata: ['$not($type(extractVersion) = "string")'],
-			extractVersion: "^v?(?<version>.+)$",
-		},
-		// extract versions from oxc monorepo tags
-		{
-			// Renovate resolves the mise registry tools oxlint and oxfmt to their aqua backends
-			// (oxc-project/oxc/oxlint and oxc-project/oxc/oxfmt) and looks them up as tags of
-			// oxc-project/oxc. Its aqua extractVersion only strips a leading v, so tags such as
-			// apps_v1.84.0, oxlint_v1.97.0 and oxfmt_v0.82.0 keep their prefixes, semver-coerced
-			// versioning treats every one of them as unstable, and no update is ever proposed.
-			// Keep only each tool's tags, as the aqua registry's version_filter does.
-			// oxlint's GitHub releases used apps_v tags from 1.28.0 to 1.84.0 and oxlint_v tags otherwise;
-			// oxlint_v tags also exist on the same commits for 1.28.0 to 1.84.0, so both prefixes yield
-			// the same versions and Renovate drops the duplicates.
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L30-L44
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/versioning/semver-coerced/index.ts#L19-L41
-			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxlint/registry.yaml#L8
-			matchDatasources: ["github-tags"],
-			matchPackageNames: ["oxc-project/oxc/oxlint"],
-			extractVersion: "^(?:apps|oxlint)_v(?<version>.+)$",
-		},
-		{
-			// oxfmt has its own versions only in oxfmt_v tags; apps_v tags carry oxlint's versions.
-			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxfmt/registry.yaml#L8-L9
-			matchDatasources: ["github-tags"],
-			matchPackageNames: ["oxc-project/oxc/oxfmt"],
-			extractVersion: "^oxfmt_v(?<version>.+)$",
-		},
-		// extract versions from release-plz monorepo tags
-		{
-			// Renovate's copy of the mise registry lists github, aqua and cargo backends for release-plz,
-			// and the mise manager tries github first, so release-plz is looked up as GitHub releases of
-			// release-plz/release-plz without an extractVersion. Their tags carry the crate name, such as
-			// release-plz-v0.5.0 and release_plz_core-v0.44.0, semver-coerced versioning treats every one
-			// as unstable, and no update is ever proposed. aqua: keys look up the same repository as GitHub
-			// tags with an extractVersion that only strips a leading v. Keep the release-plz tags only, as
-			// the aqua registry's version_prefix does.
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/data/mise-registry.json#L2596-L2600
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/extract.ts#L272-L286
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L134-L152
-			// ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/release-plz/release-plz/registry.yaml#L7
-			matchDatasources: ["github-releases", "github-tags"],
-			matchPackageNames: ["release-plz/release-plz"],
-			extractVersion: "^release-plz-v(?<version>.+)$",
-		},
-		// look up mise conda tools in their channel
-		{
-			// mise installs conda:<package> from the conda-forge channel, its conda.channel default,
-			// unless the tool sets its own channel option. Renovate's mise manager passes only the
-			// package name to the conda datasource, which then requests
-			// https://api.anaconda.org/package/<package> and fails with "no-result", because the
-			// Anaconda.org API needs <channel>/<package>.
-			// ref: https://github.com/jdx/mise/blob/v2026.12.6/settings.toml#L491-L499
-			// ref: https://github.com/jdx/mise/blob/v2026.12.6/src/backend/conda.rs#L210-L215
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L97-L106
-			// ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/datasource/conda/index.ts#L58
-			matchManagers: ["mise"],
-			matchDatasources: ["conda"],
-			registryUrls: ["https://api.anaconda.org/package/conda-forge/"],
-		},
-		// use unstable versions
-		{
-			// odd major versions are unstable but use the latest
-			// ref: https://docs.renovatebot.com/modules/versioning/node/
-			matchDepNames: ["node"],
-			ignoreUnstable: false,
-		},
-		{
-			// ignoreUnstable: false also lets prereleases such as v27.0.0-alpha.0.0.0 through
-			// limited to node-version so docker tags such as 26-alpine are never matched
-			matchDepNames: ["node"],
-			matchDatasources: ["node-version"],
-			allowedVersions: "!/-/",
-		},
-		// mark Python minor releases as breaking
-		{
-			// Python makes breaking changes in minor releases; python versioning marks them as isBreaking
-			// ref: https://docs.renovatebot.com/modules/versioning/#breaking-changes
-			// the mise and asdf managers do not set it for python/cpython, unlike the devbox manager
-			// ref: https://github.com/renovatebot/renovate/blob/main/lib/modules/manager/devbox/tool-versioning.ts
-			// match the CPython tags rather than the depName, which Docker images, pyenv and requires-python also use
-			matchDatasources: ["github-tags"],
-			matchPackageNames: ["python/cpython"],
-			versioning: "python",
-			// give each minor its own PR so patches of the current minor still arrive while a new minor is blocked
-			separateMultipleMinor: true,
-		},
-		// automerge
-		{
-			matchDepNames: ["mise"],
-			// mise uses Calver, so allow automerge for all versions
-			// ref: https://mise.jdx.dev/roadmap.html#versioning
-			automerge: true,
-		},
-		{
-			// The native GitHub Actions manager names with.version jdx/mise.
-			// Preserve all-version automerge without extending it to mise-action or Docker.
-			matchManagers: ["github-actions"],
-			matchDatasources: ["github-release-attachments"],
-			matchPackageNames: ["jdx/mise"],
-			automerge: true,
-		},
-		// set semantic commit types
-		{
-			matchCategories: ["ci"],
-			semanticCommitType: "ci",
-		},
-		// add labels
-		{
-			matchFileNames: ["mise.toml"],
-			addLabels: ["mise"],
-		},
-		{
-			matchDepNames: ["biome", "@biomejs/biome"],
-			groupName: "biome",
-		},
-		{
-			matchDepNames: ["cargo-dist", "aqua:axodotdev/cargo-dist", "github:axodotdev/cargo-dist"],
-			groupName: "cargo-dist",
-		},
-		{
-			// cf refuses to build when wrangler or @cloudflare/vite-plugin is older than it
-			// supports (cf 1.0.0-rc.0 needs wrangler >=4.163.0 and @cloudflare/vite-plugin
-			// >=2.0.0-rc.0), and @cloudflare/vitest-plugin pins exact wrangler and miniflare
-			// versions. Separate PRs for these packages fail until the others land.
-			matchDepNames: [
-				"cf",
-				"wrangler",
-				"miniflare",
-				"@cloudflare/vite-plugin",
-				"@cloudflare/vitest-plugin",
-			],
-			groupName: "cloudflare",
-		},
-		{
-			matchDepNames: ["hk"],
-			groupName: "hk",
-		},
-		{
-			matchDepNames: ["hk-config"],
-			groupName: "hk-config",
-		},
-		{
-			// Group mise itself across version pins and its official container, not mise-action.
-			// The native GitHub Actions manager uses release attachments for with.version/sha256.
-			matchDatasources: ["github-releases", "github-release-attachments", "github-tags", "docker"],
-			// Use the Docker Hub image (jdxcode/mise), not ghcr.io/jdx/mise. Renovate only reads
-			// Docker image release timestamps from Docker Hub, so GHCR tags skipped the cooldown
-			// and moved ahead of the GitHub release pins. mise pushes both registries from the
-			// build that starts when the GitHub release is published, so the Docker Hub tag
-			// matures at most about an hour after the pins.
-			// ref: https://github.com/renovatebot/renovate/blob/d1c6992/lib/modules/datasource/docker/index.ts#L106-L109
-			// ref: https://github.com/jdx/mise/blob/a4a1996/.github/workflows/docker.yml#L160-L164
-			// ref: https://github.com/risu729/renovate-config/issues/2898
-			matchPackageNames: ["jdx/mise", "jdxcode/mise"],
-			groupName: "mise",
-			groupSingleUpdates: true,
-			separateMajorMinor: false,
-		},
-		{
-			matchDepNames: ["typescript", "npm:typescript"],
-			groupName: "typescript",
-		},
-		{
-			matchDepNames: ["usage", "usage-lib", "usage_rs"],
-			groupName: "usage",
-		},
-		{
-			// mise.lock owns these generated graphs and their digests. Update them
-			// through mise, not as independent package-manager projects.
-			matchFileNames: ["**/.mise/locks/**", "**/.config/mise/locks/**"],
-			enabled: false,
-		},
-	],
+      ],
+    },
+  },
+  packageRules: [
+    {
+      description: "Allow immediate updates for my GitHub releases and tags",
+      matchDatasources: ["github-releases", "github-tags"],
+      matchPackageNames: ["risu729/**"],
+      minimumReleaseAge: "0 days",
+    },
+    {
+      description: "Allow immediate updates for my npm packages",
+      matchDatasources: ["npm"],
+      matchPackageNames: ["@risu729/**"],
+      minimumReleaseAge: "0 days",
+    },
+    // strip the v from mise tools looked up as GitHub releases
+    {
+      // Renovate looks up a mise registry tool with a github backend (such as jactionlint) and the
+      // static rumdl entry as GitHub releases without an extractVersion, so versions are raw tags
+      // such as v2.7.2. semver-coerced drops the v only when currentVersion is "v" + currentValue,
+      // but the lookup passes the mise.lock version as currentVersion, which mise records without
+      // the v, so `jactionlint = "2.0.2"` was updated to "v2.1.0" (risu729/dotfiles#4518).
+      // mise reads tags without the v as well, and the aqua backend strips it the same way.
+      // Match only lookups with no extractVersion, so tools whose tags need their own pattern
+      // (bun's bun-v tags, a version_prefix option) keep it, and only registry tools and github:
+      // tools: mise's spm backend checks out the tag as written, and Renovate's ubi config keeps
+      // a v that the current value has. Remove this rule once Renovate strips the v itself.
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L272-L287
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L134-L152
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/backends.ts#L292-L326
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/upgradeable-tooling.ts#L450-L456
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/manager/mise/extract.ts#L533
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/workers/repository/process/lookup/index.ts#L468
+      // ref: https://github.com/renovatebot/renovate/blob/45.39.1/lib/modules/versioning/semver-coerced/index.ts#L136-L145
+      // ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/github.rs#L3984-L3989
+      // ref: https://github.com/jdx/mise/blob/v2026.12.12/src/backend/spm.rs#L578-L579
+      matchManagers: ["mise"],
+      matchDatasources: ["github-releases"],
+      matchDepNames: ["/^(?:github:)?[^:]+$/"],
+      matchJsonata: ['$not($type(extractVersion) = "string")'],
+      extractVersion: "^v?(?<version>.+)$",
+    },
+    // extract versions from oxc monorepo tags
+    {
+      // Renovate resolves the mise registry tools oxlint and oxfmt to their aqua backends
+      // (oxc-project/oxc/oxlint and oxc-project/oxc/oxfmt) and looks them up as tags of
+      // oxc-project/oxc. Its aqua extractVersion only strips a leading v, so tags such as
+      // apps_v1.84.0, oxlint_v1.97.0 and oxfmt_v0.82.0 keep their prefixes, semver-coerced
+      // versioning treats every one of them as unstable, and no update is ever proposed.
+      // Keep only each tool's tags, as the aqua registry's version_filter does.
+      // oxlint's GitHub releases used apps_v tags from 1.28.0 to 1.84.0 and oxlint_v tags otherwise;
+      // oxlint_v tags also exist on the same commits for 1.28.0 to 1.84.0, so both prefixes yield
+      // the same versions and Renovate drops the duplicates.
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L30-L44
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/versioning/semver-coerced/index.ts#L19-L41
+      // ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxlint/registry.yaml#L8
+      matchDatasources: ["github-tags"],
+      matchPackageNames: ["oxc-project/oxc/oxlint"],
+      extractVersion: "^(?:apps|oxlint)_v(?<version>.+)$",
+    },
+    {
+      // oxfmt has its own versions only in oxfmt_v tags; apps_v tags carry oxlint's versions.
+      // ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/oxc-project/oxc/oxfmt/registry.yaml#L8-L9
+      matchDatasources: ["github-tags"],
+      matchPackageNames: ["oxc-project/oxc/oxfmt"],
+      extractVersion: "^oxfmt_v(?<version>.+)$",
+    },
+    // extract versions from release-plz monorepo tags
+    {
+      // Renovate's copy of the mise registry lists github, aqua and cargo backends for release-plz,
+      // and the mise manager tries github first, so release-plz is looked up as GitHub releases of
+      // release-plz/release-plz without an extractVersion. Their tags carry the crate name, such as
+      // release-plz-v0.5.0 and release_plz_core-v0.44.0, semver-coerced versioning treats every one
+      // as unstable, and no update is ever proposed. aqua: keys look up the same repository as GitHub
+      // tags with an extractVersion that only strips a leading v. Keep the release-plz tags only, as
+      // the aqua registry's version_prefix does.
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/data/mise-registry.json#L2596-L2600
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/extract.ts#L272-L286
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L134-L152
+      // ref: https://github.com/aquaproj/aqua-registry/blob/afdf69e51a529549e1684665a8e0da0de6901325/pkgs/release-plz/release-plz/registry.yaml#L7
+      matchDatasources: ["github-releases", "github-tags"],
+      matchPackageNames: ["release-plz/release-plz"],
+      extractVersion: "^release-plz-v(?<version>.+)$",
+    },
+    // look up mise conda tools in their channel
+    {
+      // mise installs conda:<package> from the conda-forge channel, its conda.channel default,
+      // unless the tool sets its own channel option. Renovate's mise manager passes only the
+      // package name to the conda datasource, which then requests
+      // https://api.anaconda.org/package/<package> and fails with "no-result", because the
+      // Anaconda.org API needs <channel>/<package>.
+      // ref: https://github.com/jdx/mise/blob/v2026.12.6/settings.toml#L491-L499
+      // ref: https://github.com/jdx/mise/blob/v2026.12.6/src/backend/conda.rs#L210-L215
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/manager/mise/backends.ts#L97-L106
+      // ref: https://github.com/renovatebot/renovate/blob/45.28.5/lib/modules/datasource/conda/index.ts#L58
+      matchManagers: ["mise"],
+      matchDatasources: ["conda"],
+      registryUrls: ["https://api.anaconda.org/package/conda-forge/"],
+    },
+    // use unstable versions
+    {
+      // odd major versions are unstable but use the latest
+      // ref: https://docs.renovatebot.com/modules/versioning/node/
+      matchDepNames: ["node"],
+      ignoreUnstable: false,
+    },
+    {
+      // ignoreUnstable: false also lets prereleases such as v27.0.0-alpha.0.0.0 through
+      // limited to node-version so docker tags such as 26-alpine are never matched
+      matchDepNames: ["node"],
+      matchDatasources: ["node-version"],
+      allowedVersions: "!/-/",
+    },
+    // mark Python minor releases as breaking
+    {
+      // Python makes breaking changes in minor releases; python versioning marks them as isBreaking
+      // ref: https://docs.renovatebot.com/modules/versioning/#breaking-changes
+      // the mise and asdf managers do not set it for python/cpython, unlike the devbox manager
+      // ref: https://github.com/renovatebot/renovate/blob/main/lib/modules/manager/devbox/tool-versioning.ts
+      // match the CPython tags rather than the depName, which Docker images, pyenv and requires-python also use
+      matchDatasources: ["github-tags"],
+      matchPackageNames: ["python/cpython"],
+      versioning: "python",
+      // give each minor its own PR so patches of the current minor still arrive while a new minor is blocked
+      separateMultipleMinor: true,
+    },
+    // automerge
+    {
+      matchDepNames: ["mise"],
+      // mise uses Calver, so allow automerge for all versions
+      // ref: https://mise.jdx.dev/roadmap.html#versioning
+      automerge: true,
+    },
+    {
+      // The native GitHub Actions manager names with.version jdx/mise.
+      // Preserve all-version automerge without extending it to mise-action or Docker.
+      matchManagers: ["github-actions"],
+      matchDatasources: ["github-release-attachments"],
+      matchPackageNames: ["jdx/mise"],
+      automerge: true,
+    },
+    // set semantic commit types
+    {
+      matchCategories: ["ci"],
+      semanticCommitType: "ci",
+    },
+    // add labels
+    {
+      matchFileNames: ["mise.toml"],
+      addLabels: ["mise"],
+    },
+    {
+      matchDepNames: ["biome", "@biomejs/biome"],
+      groupName: "biome",
+    },
+    {
+      matchDepNames: ["cargo-dist", "aqua:axodotdev/cargo-dist", "github:axodotdev/cargo-dist"],
+      groupName: "cargo-dist",
+    },
+    {
+      // cf refuses to build when wrangler or @cloudflare/vite-plugin is older than it
+      // supports (cf 1.0.0-rc.0 needs wrangler >=4.163.0 and @cloudflare/vite-plugin
+      // >=2.0.0-rc.0), and @cloudflare/vitest-plugin pins exact wrangler and miniflare
+      // versions. Separate PRs for these packages fail until the others land.
+      matchDepNames: [
+        "cf",
+        "wrangler",
+        "miniflare",
+        "@cloudflare/vite-plugin",
+        "@cloudflare/vitest-plugin",
+      ],
+      groupName: "cloudflare",
+    },
+    {
+      matchDepNames: ["hk"],
+      groupName: "hk",
+    },
+    {
+      matchDepNames: ["hk-config"],
+      groupName: "hk-config",
+    },
+    {
+      // Group mise itself across version pins and its official container, not mise-action.
+      // The native GitHub Actions manager uses release attachments for with.version/sha256.
+      matchDatasources: ["github-releases", "github-release-attachments", "github-tags", "docker"],
+      // Use the Docker Hub image (jdxcode/mise), not ghcr.io/jdx/mise. Renovate only reads
+      // Docker image release timestamps from Docker Hub, so GHCR tags skipped the cooldown
+      // and moved ahead of the GitHub release pins. mise pushes both registries from the
+      // build that starts when the GitHub release is published, so the Docker Hub tag
+      // matures at most about an hour after the pins.
+      // ref: https://github.com/renovatebot/renovate/blob/d1c6992/lib/modules/datasource/docker/index.ts#L106-L109
+      // ref: https://github.com/jdx/mise/blob/a4a1996/.github/workflows/docker.yml#L160-L164
+      // ref: https://github.com/risu729/renovate-config/issues/2898
+      matchPackageNames: ["jdx/mise", "jdxcode/mise"],
+      groupName: "mise",
+      groupSingleUpdates: true,
+      separateMajorMinor: false,
+    },
+    {
+      matchDepNames: ["typescript", "npm:typescript"],
+      groupName: "typescript",
+    },
+    {
+      matchDepNames: ["usage", "usage-lib", "usage_rs"],
+      groupName: "usage",
+    },
+    {
+      // mise.lock owns these generated graphs and their digests. Update them
+      // through mise, not as independent package-manager projects.
+      matchFileNames: ["**/.mise/locks/**", "**/.config/mise/locks/**"],
+      enabled: false,
+    },
+  ],
 }
