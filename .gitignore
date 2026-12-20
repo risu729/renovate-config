@@ -1,7 +1,5 @@
 node_modules/
 *.tsbuildinfo
-coverage/
-*.tgz
 .env
 .env.*
 !.env.example
