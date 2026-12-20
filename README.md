@@ -116,6 +116,29 @@ or to use a specific version:
 }
 ```
 
+## Extending the preset
+
+Use this order for new dependencies in the preset and in consumers.
+
+1. Check the [built-in managers](https://docs.renovatebot.com/modules/manager/)
+   first. Add a file pattern if an existing manager understands the dependency
+   but does not discover the file.
+2. For supported structured formats (JSON, YAML and TOML), use
+   [JSONata](https://docs.renovatebot.com/modules/manager/jsonata/).
+   Select the document and field that own the version. This keeps extraction
+   independent of comments, indentation and key order.
+3. Use a [regex manager](https://docs.renovatebot.com/modules/manager/regex/)
+   when neither option can handle the file or update, as with Pkl imports.
+   Limit the match to the relevant files and explain the constraint.
+
+Run `renovate-config-validator --strict` on the configuration. Also test
+extraction and replacement with Renovate on a representative file. Check the
+package identity and the resulting diff, including unrelated values that must
+stay unchanged. See the
+[hk-config integration test](test/hk-config.integration.mts) and
+[hk-config](https://github.com/risu729/hk-config#groups) for selecting
+validation steps.
+
 ## Verifying a mise tool pin
 
 Pin the exact release in the consumer's mise configuration. Write the version
