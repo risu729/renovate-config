@@ -65,3 +65,10 @@ test("package rule options differ from the value Renovate would use anyway", () 
   });
   assert.deepEqual(repeated, []);
 });
+
+test("Renovate and the shared preset leave dependency PRs unlabeled", () => {
+  for (const config of [effective, ...inheritedRules, ...ownRules]) {
+    assert.deepEqual(config["labels"] ?? [], []);
+    assert.deepEqual(config["addLabels"] ?? [], []);
+  }
+});

@@ -97,7 +97,8 @@ Features:
   TypeScript manager extracts date literals directly after `compatibilityDate:`
   without evaluating TypeScript. Use a standalone `YYYY-MM-DD` literal for
   automatic updates; imported values need manual updates.
-- Normalizes dependency labels while keeping custom-manager-only labels quiet.
+- Leaves dependency PRs unlabeled. Consumers can still label the Dependency
+  Dashboard issue independently.
 
 Add the following to your `renovate.json` file:
 

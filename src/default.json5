@@ -27,10 +27,6 @@
   // some datasources and update types (e.g. lockFileMaintenance) have none
   // ref: https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour
   minimumReleaseAgeBehaviour: "timestamp-optional",
-  labels: [
-    "dependencies",
-    "{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}",
-  ],
   // ref: https://docs.renovatebot.com/modules/manager/regex/#advanced-capture
   customManagers: [
     {
@@ -338,11 +334,6 @@
     {
       matchCategories: ["ci"],
       semanticCommitType: "ci",
-    },
-    // add labels
-    {
-      matchFileNames: ["mise.toml"],
-      addLabels: ["mise"],
     },
     {
       matchDepNames: ["biome", "@biomejs/biome"],
