@@ -34,10 +34,9 @@
 		},
 		{
 			"customType": "regex",
-			"description": "Updates risu729 hk-config imports in hk.pkl and tombi.toml",
+			"description": "Updates risu729 hk-config imports in hk.pkl",
 			"managerFilePatterns": [
-				"/(^|/)hk\\.pkl$/",
-				"/(^|/)\\.?tombi\\.toml$/"
+				"/(^|/)hk\\.pkl$/"
 			],
 			"datasourceTemplate": "github-releases",
 			"depNameTemplate": "hk-config",
@@ -47,6 +46,21 @@
 				"https://raw\\.githubusercontent\\.com/risu729/hk-config/v(?<currentValue>[^/]+)/"
 			],
 			"autoReplaceStringTemplate": "https://raw.githubusercontent.com/risu729/hk-config/v{{{newValue}}}/"
+		},
+		{
+			"customType": "jsonata",
+			"description": "Updates the shared configuration in tombi.toml extends",
+			"fileFormat": "toml",
+			"managerFilePatterns": [
+				"/(^|/)\\.?tombi\\.toml$/"
+			],
+			"datasourceTemplate": "github-releases",
+			"depNameTemplate": "hk-config",
+			"packageNameTemplate": "risu729/hk-config",
+			"extractVersionTemplate": "^v(?<version>.+)$",
+			"matchStrings": [
+				"extends.$match(/^https:\\/\\/raw\\.githubusercontent\\.com\\/risu729\\/hk-config\\/v([^/]+)\\/tombi\\.toml$/).{\"currentValue\": groups[0]}"
+			]
 		},
 		{
 			"customType": "jsonata",

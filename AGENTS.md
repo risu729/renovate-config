@@ -31,7 +31,8 @@ Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
 `mise-tasks/`, which mise loads by default, instead of adding a `tasks.toml` or
 `[task_config] includes` (risu, 2026-12-18).
 
-Edit [`src/default.json5`](src/default.json5) only.
+Follow [Extending the preset](README.md#extending-the-preset) when adding or
+changing managers. Edit [`src/default.json5`](src/default.json5) only.
 [`default.json`](default.json) is generated from it by `mise run build`, and the
 hk `build` step fails when the two differ. `renovate-config-validator --strict`
 checks both files and this repository's own

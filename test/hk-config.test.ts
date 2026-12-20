@@ -4,15 +4,18 @@ import { expect, test } from "bun:test";
 import config from "../default.json" with { type: "json" };
 import defined from "./defined.ts";
 
+const managers = config.customManagers.filter(
+  ({ depNameTemplate }) => depNameTemplate === "hk-config",
+);
 const manager = defined(
-  config.customManagers.find(({ depNameTemplate }) => depNameTemplate === "hk-config"),
+  managers.find(({ customType }) => customType === "regex"),
   "hk-config custom manager",
 );
 
 // Renovate reads a pattern wrapped in slashes as a regular expression.
-const filePatterns = manager.managerFilePatterns.map(
-  (pattern) => new RegExp(pattern.slice(1, -1), "u"),
-);
+const filePatterns = managers
+  .flatMap(({ managerFilePatterns }) => managerFilePatterns)
+  .map((pattern) => new RegExp(pattern.slice(1, -1), "u"));
 const matchesFile = (path: string) => filePatterns.some((pattern) => pattern.test(path));
 
 const extract = (content: string) =>
@@ -46,24 +49,17 @@ test.each([
 });
 
 test("one dependency name covers hk.pkl and tombi.toml, so their pins share a branch", () => {
-  expect(manager).toMatchObject({
-    datasourceTemplate: "github-releases",
-    depNameTemplate: "hk-config",
-    packageNameTemplate: "risu729/hk-config",
-  });
+  expect(managers).toHaveLength(2);
+  for (const entry of managers) {
+    expect(entry).toMatchObject({
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "hk-config",
+      packageNameTemplate: "risu729/hk-config",
+    });
+  }
   expect(
     config.packageRules.find(({ matchDepNames }) => matchDepNames?.includes("hk-config")),
   ).toEqual({ groupName: "hk-config", matchDepNames: ["hk-config"] });
-});
-
-test("tombi.toml extends the shared configuration by its tagged URL", () => {
-  const content = `extends = ["https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/tombi.toml"]
-
-[[schemas]]
-path = "https://json.schemastore.org/pyproject.json"
-include = ["pyproject.toml"]
-`;
-  expect(extract(content)).toEqual(["4.4.1"]);
 });
 
 test("hk.pkl amends and imports hk-config by its tagged URL", () => {

@@ -26,7 +26,12 @@ const { GlobalConfig } = await loadRenovate("./config/global.js");
 const { mergeChildConfig } = await loadRenovate("./config/index.js");
 const { resolveConfigPresets } = await loadRenovate("./config/presets/index.js");
 const { init } = await loadRenovate("./logger/index.js");
-const { extractPackageFile } = await loadRenovate("./modules/manager/custom/regex/index.js");
+const { extractPackageFile: extractRegex } = await loadRenovate(
+  "./modules/manager/custom/regex/index.js",
+);
+const { extractPackageFile: extractJsonata } = await loadRenovate(
+  "./modules/manager/custom/jsonata/index.js",
+);
 const { GithubReleasesDatasource } = await loadRenovate(
   "./modules/datasource/github-releases/index.js",
 );
@@ -62,11 +67,18 @@ Object.assign(config, {
   warnings: [],
 });
 
-const manager = preset.customManagers.find(
-  ({ depNameTemplate }) => depNameTemplate === "hk-config",
-);
-assert.ok(manager);
-const managerConfig = { ...manager, manager: "regex" };
+const managerFor = (manager: "regex" | "jsonata") => {
+  const entry = preset.customManagers.find(
+    ({ depNameTemplate, customType }) => depNameTemplate === "hk-config" && customType === manager,
+  );
+  assert.ok(entry);
+  return { ...entry, manager };
+};
+
+const managers = {
+  "hk.pkl": managerFor("regex"),
+  "tombi.toml": managerFor("jsonata"),
+};
 
 // Releases of risu729/hk-config. Own releases skip the cooldown, but use old ones anyway.
 // No request reaches GitHub: the datasource returns these releases for every repository.
@@ -87,53 +99,73 @@ const files = {
 import "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/helpers.pkl"
 `,
   "tombi.toml": `#:schema tombi://www.schemastore.org/tombi.json
-extends = ["https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/tombi.toml"]
+# extends = ["https://raw.githubusercontent.com/risu729/hk-config/v1.0.0/tombi.toml"]
+extends = [
+  "https://raw.githubusercontent.com/other/hk-config/v1.2.3/tombi.toml",
+  "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/tombi.toml",
+]
+
+[[schemas]]
+path = "https://raw.githubusercontent.com/risu729/hk-config/v2.0.0/tombi.toml"
+include = ["pyproject.toml"]
 `,
 };
 
-const extractFile = (packageFile: keyof typeof files) => {
-  const extracted: { deps: Dependency[] } | null = extractPackageFile(
+const extractFile = async (packageFile: keyof typeof files) => {
+  const extractPackageFile = packageFile === "hk.pkl" ? extractRegex : extractJsonata;
+  const extracted: { deps: Dependency[] } | null = await extractPackageFile(
     files[packageFile],
     packageFile,
-    managerConfig,
+    managers[packageFile],
   );
   assert.ok(extracted, packageFile);
   return extracted;
 };
 
-test("the hk-config manager scans hk.pkl and every tombi config file", () => {
-  assert.deepEqual(
-    getMatchingFiles(managerConfig, [
-      ".config/tombi.toml",
-      ".tombi.toml",
-      "Cargo.toml",
-      "hk.pkl",
-      "mise.toml",
-      "packages/app/tombi.toml",
-      "pyproject.toml",
-      "tombi.toml",
-    ]),
-    [".config/tombi.toml", ".tombi.toml", "hk.pkl", "packages/app/tombi.toml", "tombi.toml"],
-  );
+test("the hk-config managers scan hk.pkl and every tombi config file", () => {
+  const candidates = [
+    ".config/tombi.toml",
+    ".tombi.toml",
+    "Cargo.toml",
+    "hk.pkl",
+    "mise.toml",
+    "packages/app/tombi.toml",
+    "pyproject.toml",
+    "tombi.toml",
+  ];
+  assert.deepEqual(getMatchingFiles(managers["hk.pkl"], candidates), ["hk.pkl"]);
+  assert.deepEqual(getMatchingFiles(managers["tombi.toml"], candidates), [
+    ".config/tombi.toml",
+    ".tombi.toml",
+    "packages/app/tombi.toml",
+    "tombi.toml",
+  ]);
 });
 
-test("tombi.toml yields the same hk-config dependency as hk.pkl", () => {
+test("tombi.toml yields the same hk-config dependency as hk.pkl", async () => {
   const dependency = {
     currentValue: "4.4.1",
     datasource: "github-releases",
     depName: "hk-config",
     packageName: "risu729/hk-config",
   };
-  assert.partialDeepStrictEqual(extractFile("tombi.toml").deps, [dependency]);
-  assert.partialDeepStrictEqual(extractFile("hk.pkl").deps, [dependency, dependency]);
+  const tombi = await extractFile("tombi.toml");
+  const pkl = await extractFile("hk.pkl");
+  assert.partialDeepStrictEqual(tombi.deps, [dependency]);
+  assert.partialDeepStrictEqual(pkl.deps, [dependency, dependency]);
 });
 
 const lookupFile = async (packageFile: keyof typeof files) => {
-  const extracted = extractFile(packageFile);
+  const extracted = await extractFile(packageFile);
   const deps = [];
   for (const dependency of extracted.deps) {
     const dependencyConfig = await applyPackageRules(
-      mergeChildConfig(config, { ...extracted, ...dependency, ...managerConfig, packageFile }),
+      mergeChildConfig(config, {
+        ...extracted,
+        ...dependency,
+        ...managers[packageFile],
+        packageFile,
+      }),
       "test",
     );
     assert.equal(dependencyConfig.groupName, "hk-config");
@@ -146,8 +178,10 @@ const lookupFile = async (packageFile: keyof typeof files) => {
 };
 
 const makeBranch = async () => {
-  const packageFiles = [await lookupFile("hk.pkl"), await lookupFile("tombi.toml")];
-  const { branches } = await branchifyUpgrades(config, { regex: packageFiles });
+  const { branches } = await branchifyUpgrades(config, {
+    jsonata: [await lookupFile("tombi.toml")],
+    regex: [await lookupFile("hk.pkl")],
+  });
   const hkConfigBranches = branches.filter(
     ({ branchName }: { branchName: string }) => branchName === "renovate/hk-config",
   );
