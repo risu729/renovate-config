@@ -16,10 +16,6 @@
 	],
 	"minimumReleaseAge": "1 day",
 	"minimumReleaseAgeBehaviour": "timestamp-optional",
-	"labels": [
-		"dependencies",
-		"{{#unless (or (equals manager 'regex') (equals manager 'jsonata'))}}{{manager}}{{/unless}}"
-	],
 	"customManagers": [
 		{
 			"customType": "regex",
@@ -264,14 +260,6 @@
 				"ci"
 			],
 			"semanticCommitType": "ci"
-		},
-		{
-			"matchFileNames": [
-				"mise.toml"
-			],
-			"addLabels": [
-				"mise"
-			]
 		},
 		{
 			"matchDepNames": [
