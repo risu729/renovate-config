@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v9.3.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v9.3.0/helpers.pkl"
 
 local selected =
   helpers.pick(new Listing {
@@ -24,11 +24,12 @@ local selected =
 
 local picked = helpers.withNativeOxfmt(selected)
 
-// Native dependency sidecars belong to mise; formatters must not rewrite their digests.
 steps = (picked) {
+  // Preserve generated output and byte-sensitive fixtures.
   ["oxfmt"] = (picked["oxfmt"]) {
-    exclude = picked["oxfmt"].exclude + List(".mise/locks/**/package.json")
+    exclude = picked["oxfmt"].exclude + List("default.json", "test/fixtures/**")
   }
+  ["rumdl"] = helpers.markdown(helpers.technicalMarkdown, List())
   ["build"] = new Step {
     glob = List("src/default.json5", "default.json")
     check_diff = "mise run build:diff"
