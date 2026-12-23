@@ -48,10 +48,10 @@ const config = mergeChildConfig(getConfig(), resolved.config);
 // No request reaches GitHub: the datasource returns these tags.
 const releaseTimestamp = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const tags: Record<string, string[]> = {
+  "betterleaks/betterleaks": ["v2.0.0", "v2.0.1"],
   "example/prefixed": ["release-1.0.0", "release-1.1.0"],
   "example/spm": ["v2.3.0", "v2.4.0"],
   "example/ubi": ["v1.0.0", "v1.1.0"],
-  "jdx/jactionlint": ["v2.7.1", "v2.7.2"],
   "oven-sh/bun": ["bun-v1.4.4", "bun-v1.4.5"],
   "rvben/rumdl": ["v0.4.1", "v0.4.2"],
   "xd009642/tarpaulin": ["0.38.1", "0.38.2"],
@@ -62,15 +62,16 @@ GithubReleasesDatasource.prototype.getReleases = ({ packageName }: { packageName
   });
 
 // Each tool with the version mise records in mise.lock and the value Renovate should write.
-// Without the preset rule, jactionlint would get v2.7.2 and rumdl v0.4.2.
+// Without the preset rule, betterleaks would get v2.0.1 and rumdl v0.4.2.
 const cases: Record<string, { lockedVersion: string; newValue: string }> = {
+  // A mise registry tool that Renovate looks up through its github backend.
+  // Not jactionlint: since Renovate 45.47, replacements:jactionlint-to-arbitre also proposes arbitre.
+  betterleaks: { lockedVersion: "2.0.0", newValue: "2.0.1" },
   // Tools with their own extractVersion keep it
   bun: { lockedVersion: "1.4.4", newValue: "1.4.5" },
   "github:example/prefixed": { lockedVersion: "1.0.0", newValue: "1.1.0" },
   // Tags without a v
   "github:xd009642/tarpaulin": { lockedVersion: "0.38.1", newValue: "0.38.2" },
-  // A mise registry tool that Renovate looks up through its github backend
-  jactionlint: { lockedVersion: "2.7.1", newValue: "2.7.2" },
   // Renovate's static entry; the aqua backend locks the version as written, and the v is dropped
   rumdl: { lockedVersion: "v0.4.1", newValue: "0.4.2" },
   // The spm backend checks out the tag as written
@@ -81,10 +82,10 @@ const cases: Record<string, { lockedVersion: string; newValue: string }> = {
 
 const extracted: { deps: Dependency[] } | null = await extractPackageFile(
   `[tools]
+betterleaks = "2.0.0"
 bun = "1.4.4"
 "github:example/prefixed" = { version = "1.0.0", version_prefix = "release-" }
 "github:xd009642/tarpaulin" = "0.38.1"
-jactionlint = "2.7.1"
 rumdl = "v0.4.1"
 "spm:example/spm" = "v2.3.0"
 "ubi:example/ubi" = "v1.0.0"
