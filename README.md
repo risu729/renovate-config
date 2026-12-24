@@ -49,8 +49,8 @@ Features:
   shortly after the GitHub release is published, so the tag can mature up to
   about an hour after the pins; for that window a branch can hold mismatched
   versions until the next run. Repositories still using `ghcr.io/jdx/mise` fall
-  out of the group. Same-tag digest timestamps and upstream container timestamp
-  support are tracked in
+  out of the group. A new digest of the same version tag waits a day after its
+  push as well. Upstream container timestamp support is tracked in
   [#2898](https://github.com/risu729/renovate-config/issues/2898).
 - A package manager can impose its own safeguards. For example, mise may refuse
   to generate `mise.lock` for a tool younger than its 24-hour
