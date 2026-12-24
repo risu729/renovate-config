@@ -1,7 +1,7 @@
 # ref: https://mise.jdx.dev/configuration.html
 #:schema https://mise.jdx.dev/schema/mise.json
 
-min_version = "2026.12.11"
+min_version = "2026.12.16"
 
 [tools]
 hk = "2.18.0"
@@ -42,6 +42,11 @@ auto_install_disable_tools = ["npm:renovate"]
 
 [settings.task]
 source_freshness_hash_contents = true
+
+[task_config]
+# Hide the tools that only a global config declares, so a task that calls a tool
+# missing from [tools] fails here too, not only for someone without it.
+project_tools_only = true
 
 [tasks.check]
 usage = '''
