@@ -22,7 +22,7 @@ test("release cooldown exceptions are limited to owned GitHub and npm packages",
     }),
   ]);
   for (const rule of exceptions) {
-    // Custom managers can use short dependency names, such as hk-config.
+    // Custom managers can use short dependency names, such as repo-checks.
     expect(rule).not.toHaveProperty("matchDepNames");
     expect(rule).not.toHaveProperty("matchManagers");
     expect(rule).not.toHaveProperty("matchUpdateTypes");
@@ -30,7 +30,7 @@ test("release cooldown exceptions are limited to owned GitHub and npm packages",
 });
 
 test.each([
-  ["github-releases", "risu729/hk-config", true],
+  ["github-releases", "risu729/repo-checks", true],
   ["github-releases", "risu729/renovate-config", true],
   ["github-tags", "risu729/wrangler-deploy-action", true],
   ["npm", "@risu729/tsconfigs", true],
@@ -38,14 +38,14 @@ test.each([
   ["github-releases", "jdx/hk", false],
   ["github-releases", "jdx/mise", false],
   ["github-tags", "actions/checkout", false],
-  ["github-releases", "risu729-other/hk-config", false],
+  ["github-releases", "risu729-other/repo-checks", false],
   ["github-tags", "other/risu729", false],
   ["github-releases", "@risu729/tsconfigs", false],
   ["npm", "@risu729-other/tsconfigs", false],
   ["npm", "risu729-package", false],
-  ["npm", "risu729/hk-config", false],
+  ["npm", "risu729/repo-checks", false],
   ["docker", "risu729/image", false],
-  ["gitlab-tags", "risu729/hk-config", false],
+  ["gitlab-tags", "risu729/repo-checks", false],
 ] as const)("release cooldown exception for %s %s: %s", (datasource, packageName, exempt) => {
   const matches = exceptions.some(
     (rule) =>

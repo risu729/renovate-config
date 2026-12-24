@@ -81,12 +81,13 @@ Features:
   the conda datasource, and Anaconda.org has no package under a bare name, so
   without this rule every lookup fails. A tool that sets its own `channel`
   option is still looked up in `conda-forge`.
-- Adds custom managers for Biome versions, hk Pkl imports, hk-config raw URL
+- Adds custom managers for Biome versions, hk Pkl imports, repo-checks raw URL
   imports, and other tool-specific files used in my repositories.
-- Updates hk-config raw URL pins in `hk.pkl` and in tombi configuration files
-  (`tombi.toml`, `.tombi.toml`, and `.config/tombi.toml`) together in one
-  `renovate/hk-config` branch, so the shared `tombi.toml` that a consumer
-  extends stays at the same release as `presets.pkl`.
+- Updates repo-checks raw URL pins in `hk.pkl` and in tombi configuration files
+  (`tombi.toml`, `.tombi.toml`, and `.config/tombi.toml`) and its mise audit
+  action in GitHub Actions workflows together in one `renovate/repo-checks`
+  branch, so a consumer uses one release of the presets, the shared
+  `tombi.toml` and the action.
 - Updates the `python` option of mise PyPI tools, such as
   `yamllint = { version = "1.38.0", python = "3.14" }`, to the latest CPython
   minor, in a separate PR per tool (`yamllint python`) and apart from the
@@ -135,8 +136,8 @@ Run `renovate-config-validator --strict` on the configuration. Also test
 extraction and replacement with Renovate on a representative file. Check the
 package identity and the resulting diff, including unrelated values that must
 stay unchanged. See the
-[hk-config integration test](test/hk-config.integration.mts) and
-[hk-config](https://github.com/risu729/hk-config#groups) for selecting
+[repo-checks integration test](test/repo-checks.integration.mts) and
+[repo-checks](https://github.com/risu729/repo-checks#groups) for selecting
 validation steps.
 
 ## Verifying a mise tool pin

@@ -249,7 +249,7 @@ for (const dependency of dependencies) {
 }
 
 for (const [datasource, packageName] of [
-  ["github-releases", "risu729/hk-config"],
+  ["github-releases", "risu729/repo-checks"],
   ["github-tags", "risu729/wrangler-deploy-action"],
   ["npm", "@risu729/tsconfigs"],
 ] as const) {
