@@ -51,6 +51,9 @@ const { applyPackageRules } = await loadRenovate("./util/package-rules/index.js"
 const { filterInternalChecks } = await loadRenovate(
   "./workers/repository/process/lookup/filter-checks.js",
 );
+const { applyMinimumReleaseAgeToDigestUpdate } = await loadRenovate(
+  "./workers/repository/process/lookup/digest.js",
+);
 const { branchifyUpgrades } = await loadRenovate("./workers/repository/updates/branchify.js");
 const { computeInternalChecksStatus } = await loadRenovate(
   "./workers/repository/update/branch/status-checks.js",
@@ -264,3 +267,27 @@ test("frequent releases select the same mature version for pins and the Docker i
     assert.equal(upgrade.pendingChecks, false);
   }
 });
+
+// A rebuilt image changes the digest under an unchanged tag, so there is no new version to age.
+for (const [outcome, ageHours, pending] of [
+  ["stays pending for a day after the push", 1, true],
+  ["is proposed a day after the push", 48, false],
+] as const) {
+  test(`a new digest of the same Docker tag ${outcome}`, async () => {
+    const image = miseDependencies.find((dependency) => dependency.datasource === "docker");
+    assert.ok(image);
+    const dependencyConfig = await applyPackageRules(
+      mergeChildConfig(config, { ...image, currentVersion: "2026.11.0" }),
+      "test",
+    );
+    const update: { pendingChecks?: boolean; updateType: string } = { updateType: "digest" };
+    await applyMinimumReleaseAgeToDigestUpdate(
+      update,
+      dependencyConfig,
+      { updates: [update], warnings: [] },
+      true,
+      new Date(Date.now() - ageHours * 60 * 60 * 1000).toISOString(),
+    );
+    assert.equal(Boolean(update.pendingChecks), pending);
+  });
+}

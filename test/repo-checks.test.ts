@@ -5,11 +5,11 @@ import config from "../default.json" with { type: "json" };
 import defined from "./defined.ts";
 
 const managers = config.customManagers.filter(
-  ({ depNameTemplate }) => depNameTemplate === "hk-config",
+  ({ depNameTemplate }) => depNameTemplate === "repo-checks",
 );
 const manager = defined(
   managers.find(({ customType }) => customType === "regex"),
-  "hk-config custom manager",
+  "repo-checks custom manager",
 );
 
 // Renovate reads a pattern wrapped in slashes as a regular expression.
@@ -32,7 +32,7 @@ test.each([
   ".tombi.toml",
   ".config/tombi.toml",
   "packages/app/tombi.toml",
-])("%s is scanned for hk-config pins", (path) => {
+])("%s is scanned for repo-checks pins", (path) => {
   expect(matchesFile(path)).toBeTrue();
 });
 
@@ -44,7 +44,7 @@ test.each([
   "tombi.json",
   "Cargo.toml",
   "mise.toml",
-])("%s is not scanned for hk-config pins", (path) => {
+])("%s is not scanned for repo-checks pins", (path) => {
   expect(matchesFile(path)).toBeFalse();
 });
 
@@ -53,18 +53,19 @@ test("one dependency name covers hk.pkl and tombi.toml, so their pins share a br
   for (const entry of managers) {
     expect(entry).toMatchObject({
       datasourceTemplate: "github-releases",
-      depNameTemplate: "hk-config",
-      packageNameTemplate: "risu729/hk-config",
+      depNameTemplate: "repo-checks",
+      packageNameTemplate: "risu729/repo-checks",
     });
   }
-  expect(
-    config.packageRules.find(({ matchDepNames }) => matchDepNames?.includes("hk-config")),
-  ).toEqual({ groupName: "hk-config", matchDepNames: ["hk-config"] });
+  expect(config.packageRules.find(({ groupName }) => groupName === "repo-checks")).toEqual({
+    groupName: "repo-checks",
+    matchPackageNames: ["risu729/repo-checks"],
+  });
 });
 
-test("hk.pkl amends and imports hk-config by its tagged URL", () => {
-  const content = `amends "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/hk-config/v4.4.1/helpers.pkl"
+test("hk.pkl amends and imports repo-checks by its tagged URL", () => {
+  const content = `amends "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/presets.pkl"
+import "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/helpers.pkl"
 `;
   expect(extract(content)).toEqual(["4.4.1", "4.4.1"]);
 });

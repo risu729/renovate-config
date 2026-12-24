@@ -14,8 +14,8 @@ arbitre = "v3.1.0"
 # required for arbitre
 shellcheck = "0.12.0"
 gh-actions-lock = "0.5.1"
-tombi = "1.12.2"
-"npm:renovate" = { version = "45.49.6", trust_policy_excludes = [
+tombi = "1.12.3"
+"npm:renovate" = { version = "45.49.11", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 "aqua:owenlamont/ryl" = "0.30.1"
@@ -52,7 +52,7 @@ project_tools_only = true
 usage = '''
 flag "--lint" help="Run hk check instead of fix"
 '''
-# In GitHub Actions, also run hk's `ci` profile (GitHub API checks, hk-config ADR 0004).
+# In GitHub Actions, also run hk's `ci` profile (GitHub API checks, repo-checks ADR 0004).
 run = """
 hk \
   {% if usage.lint %}check{% else %}fix{% endif %} \

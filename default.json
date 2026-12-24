@@ -34,18 +34,18 @@
 		},
 		{
 			"customType": "regex",
-			"description": "Updates risu729 hk-config imports in hk.pkl",
+			"description": "Updates risu729 repo-checks imports in hk.pkl",
 			"managerFilePatterns": [
 				"/(^|/)hk\\.pkl$/"
 			],
 			"datasourceTemplate": "github-releases",
-			"depNameTemplate": "hk-config",
-			"packageNameTemplate": "risu729/hk-config",
+			"depNameTemplate": "repo-checks",
+			"packageNameTemplate": "risu729/repo-checks",
 			"extractVersionTemplate": "^v(?<version>.+)$",
 			"matchStrings": [
-				"https://raw\\.githubusercontent\\.com/risu729/hk-config/v(?<currentValue>[^/]+)/"
+				"https://raw\\.githubusercontent\\.com/risu729/repo-checks/v(?<currentValue>[^/]+)/"
 			],
-			"autoReplaceStringTemplate": "https://raw.githubusercontent.com/risu729/hk-config/v{{{newValue}}}/"
+			"autoReplaceStringTemplate": "https://raw.githubusercontent.com/risu729/repo-checks/v{{{newValue}}}/"
 		},
 		{
 			"customType": "jsonata",
@@ -55,11 +55,11 @@
 				"/(^|/)\\.?tombi\\.toml$/"
 			],
 			"datasourceTemplate": "github-releases",
-			"depNameTemplate": "hk-config",
-			"packageNameTemplate": "risu729/hk-config",
+			"depNameTemplate": "repo-checks",
+			"packageNameTemplate": "risu729/repo-checks",
 			"extractVersionTemplate": "^v(?<version>.+)$",
 			"matchStrings": [
-				"extends.$match(/^https:\\/\\/raw\\.githubusercontent\\.com\\/risu729\\/hk-config\\/v([^/]+)\\/tombi\\.toml$/).{\"currentValue\": groups[0]}"
+				"extends.$match(/^https:\\/\\/raw\\.githubusercontent\\.com\\/risu729\\/repo-checks\\/v([^/]+)\\/tombi\\.toml$/).{\"currentValue\": groups[0]}"
 			]
 		},
 		{
@@ -307,10 +307,10 @@
 			"groupName": "hk"
 		},
 		{
-			"matchDepNames": [
-				"hk-config"
+			"matchPackageNames": [
+				"risu729/repo-checks"
 			],
-			"groupName": "hk-config"
+			"groupName": "repo-checks"
 		},
 		{
 			"matchDatasources": [
