@@ -18,7 +18,7 @@ tombi = "1.12.4"
 "npm:renovate" = { version = "45.50.2", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
-"aqua:owenlamont/ryl" = "0.30.1"
+"aqua:owenlamont/ryl" = "0.31.0"
 rumdl = "0.4.4"
 betterleaks = "v2.0.3"
 pkl = "0.33.2"
