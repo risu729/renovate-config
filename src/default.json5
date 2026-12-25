@@ -38,7 +38,7 @@
       packageNameTemplate: "jdx/hk",
       extractVersionTemplate: "^v(?<version>.+)$",
       matchStrings: [
-        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#",
+        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#\\s]+#",
       ],
       autoReplaceStringTemplate: "package://github.com/jdx/hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}#",
     },
@@ -51,7 +51,7 @@
       packageNameTemplate: "risu729/repo-checks",
       extractVersionTemplate: "^v(?<version>.+)$",
       matchStrings: [
-        "package://github\\.com/risu729/repo-checks/releases/download/v(?<currentValue>[^/]+)/repo-checks@[^#]+#",
+        "package://github\\.com/risu729/repo-checks/releases/download/v(?<currentValue>[^/]+)/repo-checks@[^#\\s]+#",
       ],
       autoReplaceStringTemplate: "package://github.com/risu729/repo-checks/releases/download/v{{{newValue}}}/repo-checks@{{{newValue}}}#",
     },
