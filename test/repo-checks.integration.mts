@@ -29,9 +29,6 @@ const { init } = await loadRenovate("./logger/index.js");
 const { extractPackageFile: extractRegex } = await loadRenovate(
   "./modules/manager/custom/regex/index.js",
 );
-const { extractPackageFile: extractJsonata } = await loadRenovate(
-  "./modules/manager/custom/jsonata/index.js",
-);
 const { GithubReleasesDatasource } = await loadRenovate(
   "./modules/datasource/github-releases/index.js",
 );
@@ -71,19 +68,11 @@ Object.assign(config, {
   warnings: [],
 });
 
-const managerFor = (manager: "regex" | "jsonata") => {
-  const entry = preset.customManagers.find(
-    ({ depNameTemplate, customType }) =>
-      depNameTemplate === "repo-checks" && customType === manager,
-  );
-  assert.ok(entry);
-  return { ...entry, manager };
-};
-
-const managers = {
-  "hk.pkl": managerFor("regex"),
-  "tombi.toml": managerFor("jsonata"),
-};
+const entry = preset.customManagers.find(
+  ({ depNameTemplate }) => depNameTemplate === "repo-checks",
+);
+assert.ok(entry);
+const pklManager = { ...entry, manager: "regex" };
 
 // Releases of risu729/repo-checks. Own releases skip the cooldown, but use old ones anyway.
 // No request reaches GitHub: the datasource returns these releases for every repository.
@@ -92,7 +81,7 @@ const requested: string[] = [];
 const getReleases = ({ packageName }: { packageName: string }) => {
   requested.push(packageName);
   return Promise.resolve({
-    releases: ["v4.4.0", "v4.4.1", "v4.5.0", "v4.6.0"].map((version) => ({
+    releases: ["v12.0.0", "v12.0.1", "v12.1.0", "v12.2.0"].map((version) => ({
       releaseTimestamp,
       version,
     })),
@@ -106,67 +95,37 @@ const workflowContent = `jobs:
   audit:
     runs-on: ubuntu-26.04
     steps:
-      - uses: risu729/repo-checks/.github/actions/mise-audit@v4.4.1
+      - uses: risu729/repo-checks/.github/actions/mise-audit@v12.0.1
 `;
-const files = {
-  "hk.pkl": `amends "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/helpers.pkl"
-`,
-  "tombi.toml": `#:schema tombi://www.schemastore.org/tombi.json
-# extends = ["https://raw.githubusercontent.com/risu729/repo-checks/v1.0.0/tombi.toml"]
-extends = [
-  "https://raw.githubusercontent.com/other/repo-checks/v1.2.3/tombi.toml",
-  "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/tombi.toml",
-]
+const pkl = `amends "package://github.com/risu729/repo-checks/releases/download/v12.0.1/repo-checks@12.0.1#/presets.pkl"
+import "package://github.com/risu729/repo-checks/releases/download/v12.0.1/repo-checks@12.0.1#/helpers.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
+import "package://github.com/other/repo-checks/releases/download/v12.0.1/repo-checks@12.0.1#/helpers.pkl"
+`;
 
-[[schemas]]
-path = "https://raw.githubusercontent.com/risu729/repo-checks/v2.0.0/tombi.toml"
-include = ["pyproject.toml"]
-`,
-};
-
-const extractFile = async (packageFile: keyof typeof managers) => {
-  const extractPackageFile = packageFile === "hk.pkl" ? extractRegex : extractJsonata;
-  const extracted: { deps: Dependency[] } | null = await extractPackageFile(
-    files[packageFile],
-    packageFile,
-    managers[packageFile],
-  );
-  assert.ok(extracted, packageFile);
+const extractPkl = async (): Promise<{ deps: Dependency[] }> => {
+  const extracted = await extractRegex(pkl, "hk.pkl", pklManager);
+  assert.ok(extracted);
   return extracted;
 };
 
-test("the repo-checks managers scan hk.pkl and every tombi config file", () => {
-  const candidates = [
-    ".config/tombi.toml",
-    ".tombi.toml",
-    "Cargo.toml",
-    "hk.pkl",
-    "mise.toml",
-    "packages/app/tombi.toml",
-    "pyproject.toml",
-    "tombi.toml",
-  ];
-  assert.deepEqual(getMatchingFiles(managers["hk.pkl"], candidates), ["hk.pkl"]);
-  assert.deepEqual(getMatchingFiles(managers["tombi.toml"], candidates), [
-    ".config/tombi.toml",
-    ".tombi.toml",
-    "packages/app/tombi.toml",
-    "tombi.toml",
-  ]);
+test("the repo-checks manager scans only hk.pkl", () => {
+  assert.deepEqual(
+    getMatchingFiles(pklManager, ["helpers.pkl", "hk.pkl", "packages/app/hk.pkl", "tombi.toml"]),
+    ["hk.pkl", "packages/app/hk.pkl"],
+  );
 });
 
-test("tombi.toml yields the same repo-checks dependency as hk.pkl", async () => {
+test("hk.pkl yields one repo-checks dependency per package import", async () => {
   const dependency = {
-    currentValue: "4.4.1",
+    currentValue: "12.0.1",
     datasource: "github-releases",
     depName: "repo-checks",
     packageName: "risu729/repo-checks",
   };
-  const tombi = await extractFile("tombi.toml");
-  const pkl = await extractFile("hk.pkl");
-  assert.partialDeepStrictEqual(tombi.deps, [dependency]);
-  assert.partialDeepStrictEqual(pkl.deps, [dependency, dependency]);
+  const { deps } = await extractPkl();
+  assert.equal(deps.length, 2);
+  assert.partialDeepStrictEqual(deps, [dependency, dependency]);
 });
 
 const lookupDeps = async (
@@ -189,9 +148,6 @@ const lookupDeps = async (
   return { ...extracted, deps, packageFile };
 };
 
-const lookupFile = async (packageFile: keyof typeof managers) =>
-  lookupDeps(await extractFile(packageFile), managers[packageFile], packageFile);
-
 const lookupWorkflow = async () => {
   const extracted: { deps: Dependency[] } = await extractActions(workflowContent, workflow, config);
   // Renovate's fetch step fills in the package name from the dependency name.
@@ -199,15 +155,16 @@ const lookupWorkflow = async () => {
   for (const dependency of deps) {
     dependency.packageName = dependency.depName;
   }
-  assert.partialDeepStrictEqual(deps, [{ currentValue: "v4.4.1", depName: "risu729/repo-checks" }]);
+  assert.partialDeepStrictEqual(deps, [
+    { currentValue: "v12.0.1", depName: "risu729/repo-checks" },
+  ]);
   return lookupDeps({ ...extracted, deps }, { manager: "github-actions" }, workflow);
 };
 
 const makeBranch = async () => {
   const { branches } = await branchifyUpgrades(config, {
     "github-actions": [await lookupWorkflow()],
-    jsonata: [await lookupFile("tombi.toml")],
-    regex: [await lookupFile("hk.pkl")],
+    regex: [await lookupDeps(await extractPkl(), pklManager, "hk.pkl")],
   });
   const repoChecksBranches = branches.filter(
     ({ branchName }: { branchName: string }) => branchName === "renovate/repo-checks",
@@ -217,22 +174,30 @@ const makeBranch = async () => {
   return branch;
 };
 
-test("one repo-checks branch updates the pins in hk.pkl, tombi.toml and the audit workflow", async () => {
+test("one repo-checks branch updates the pins in hk.pkl and the audit workflow", async () => {
   const branch = await makeBranch();
   assert.deepEqual([...new Set(requested)], ["risu729/repo-checks"]);
   assert.deepEqual(
     branch.upgrades
       .map(({ newValue, packageFile }: Upgrade) => `${packageFile} ${newValue}`)
       .toSorted(),
-    [`${workflow} v4.6.0`, "hk.pkl 4.6.0", "hk.pkl 4.6.0", "tombi.toml 4.6.0"],
+    [`${workflow} v12.2.0`, "hk.pkl 12.2.0", "hk.pkl 12.2.0"],
   );
 });
 
-test("the repo-checks branch rewrites the tagged URL in tombi.toml", async () => {
+test("the repo-checks branch rewrites both versions in every package import", async () => {
   const branch = await makeBranch();
-  const upgrade = branch.upgrades.find(({ packageFile }: Upgrade) => packageFile === "tombi.toml");
+  let content = pkl;
+  for (const upgrade of branch.upgrades.filter(
+    ({ packageFile }: Upgrade) => packageFile === "hk.pkl",
+  )) {
+    content = await doAutoReplace(upgrade, content, false);
+  }
   assert.equal(
-    await doAutoReplace(upgrade, files["tombi.toml"], false),
-    files["tombi.toml"].replace("/v4.4.1/", "/v4.6.0/"),
+    content,
+    pkl.replaceAll(
+      "risu729/repo-checks/releases/download/v12.0.1/repo-checks@12.0.1#",
+      "risu729/repo-checks/releases/download/v12.2.0/repo-checks@12.2.0#",
+    ),
   );
 });

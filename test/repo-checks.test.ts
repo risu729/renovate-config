@@ -7,10 +7,7 @@ import defined from "./defined.ts";
 const managers = config.customManagers.filter(
   ({ depNameTemplate }) => depNameTemplate === "repo-checks",
 );
-const manager = defined(
-  managers.find(({ customType }) => customType === "regex"),
-  "repo-checks custom manager",
-);
+const manager = defined(managers[0], "repo-checks custom manager");
 
 // Renovate reads a pattern wrapped in slashes as a regular expression.
 const filePatterns = managers
@@ -25,47 +22,32 @@ const extract = (content: string) =>
     ),
   );
 
-test.each([
-  "hk.pkl",
-  "packages/app/hk.pkl",
-  "tombi.toml",
-  ".tombi.toml",
-  ".config/tombi.toml",
-  "packages/app/tombi.toml",
-])("%s is scanned for repo-checks pins", (path) => {
+test.each(["hk.pkl", "packages/app/hk.pkl"])("%s is scanned for repo-checks pins", (path) => {
   expect(matchesFile(path)).toBeTrue();
 });
 
-test.each([
-  "pyproject.toml",
-  "mytombi.toml",
-  "tombi.toml.bak",
-  "..tombi.toml",
-  "tombi.json",
-  "Cargo.toml",
-  "mise.toml",
-])("%s is not scanned for repo-checks pins", (path) => {
-  expect(matchesFile(path)).toBeFalse();
-});
+test.each(["myhk.pkl", "hk.pkl.bak", "helpers.pkl", "mise.toml"])(
+  "%s is not scanned for repo-checks pins",
+  (path) => {
+    expect(matchesFile(path)).toBeFalse();
+  },
+);
 
-test("one dependency name covers hk.pkl and tombi.toml, so their pins share a branch", () => {
-  expect(managers).toHaveLength(2);
-  for (const entry of managers) {
-    expect(entry).toMatchObject({
-      datasourceTemplate: "github-releases",
-      depNameTemplate: "repo-checks",
-      packageNameTemplate: "risu729/repo-checks",
-    });
-  }
+test("the hk.pkl manager and the audit action share a branch", () => {
+  expect(managers).toHaveLength(1);
+  expect(manager).toMatchObject({
+    datasourceTemplate: "github-releases",
+    packageNameTemplate: "risu729/repo-checks",
+  });
   expect(config.packageRules.find(({ groupName }) => groupName === "repo-checks")).toEqual({
     groupName: "repo-checks",
     matchPackageNames: ["risu729/repo-checks"],
   });
 });
 
-test("hk.pkl amends and imports repo-checks by its tagged URL", () => {
-  const content = `amends "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/repo-checks/v4.4.1/helpers.pkl"
+test("hk.pkl amends and imports repo-checks from its package", () => {
+  const content = `amends "package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/presets.pkl"
+import "package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/helpers.pkl"
 `;
-  expect(extract(content)).toEqual(["4.4.1", "4.4.1"]);
+  expect(extract(content)).toEqual(["12.0.0", "12.0.0"]);
 });
