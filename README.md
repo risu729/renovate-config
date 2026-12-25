@@ -81,13 +81,11 @@ Features:
   the conda datasource, and Anaconda.org has no package under a bare name, so
   without this rule every lookup fails. A tool that sets its own `channel`
   option is still looked up in `conda-forge`.
-- Adds custom managers for Biome versions, hk Pkl imports, repo-checks raw URL
+- Adds custom managers for Biome versions, hk and repo-checks Pkl package
   imports, and other tool-specific files used in my repositories.
-- Updates repo-checks raw URL pins in `hk.pkl` and in tombi configuration files
-  (`tombi.toml`, `.tombi.toml`, and `.config/tombi.toml`) and its mise audit
-  action in GitHub Actions workflows together in one `renovate/repo-checks`
-  branch, so a consumer uses one release of the presets, the shared
-  `tombi.toml` and the action.
+- Updates the repo-checks package in `hk.pkl` and its mise audit action in
+  GitHub Actions workflows together in one `renovate/repo-checks` branch, so a
+  consumer uses one release of the presets and the action.
 - Updates the `python` option of mise PyPI tools, such as
   `yamllint = { version = "1.38.0", python = "3.14" }`, to the latest CPython
   minor, in a separate PR per tool (`yamllint python`) and apart from the

@@ -44,33 +44,16 @@
     },
     {
       customType: "regex",
-      description: "Updates risu729 repo-checks imports in hk.pkl",
+      description: "Updates repo-checks Pkl package imports",
       managerFilePatterns: ["/(^|/)hk\\.pkl$/"],
       datasourceTemplate: "github-releases",
       depNameTemplate: "repo-checks",
       packageNameTemplate: "risu729/repo-checks",
       extractVersionTemplate: "^v(?<version>.+)$",
       matchStrings: [
-        "https://raw\\.githubusercontent\\.com/risu729/repo-checks/v(?<currentValue>[^/]+)/",
+        "package://github\\.com/risu729/repo-checks/releases/download/v(?<currentValue>[^/]+)/repo-checks@[^#]+#",
       ],
-      autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/repo-checks/v{{{newValue}}}/",
-    },
-    {
-      customType: "jsonata",
-      description: "Updates the shared configuration in tombi.toml extends",
-      fileFormat: "toml",
-      // Consumers extend the shared tombi.toml at the same release as presets.pkl, so both pins
-      // share this dependency name and move together in the repo-checks branch.
-      // tombi reads .tombi.toml, tombi.toml and .config/tombi.toml from the project.
-      // ref: https://github.com/tombi-toml/tombi/blob/v1.12.0/rust/serde_tombi/src/config.rs#L35-L44
-      managerFilePatterns: ["/(^|/)\\.?tombi\\.toml$/"],
-      datasourceTemplate: "github-releases",
-      depNameTemplate: "repo-checks",
-      packageNameTemplate: "risu729/repo-checks",
-      extractVersionTemplate: "^v(?<version>.+)$",
-      matchStrings: [
-        'extends.$match(/^https:\\/\\/raw\\.githubusercontent\\.com\\/risu729\\/repo-checks\\/v([^/]+)\\/tombi\\.toml$/).{"currentValue": groups[0]}',
-      ],
+      autoReplaceStringTemplate: "package://github.com/risu729/repo-checks/releases/download/v{{{newValue}}}/repo-checks@{{{newValue}}}#",
     },
     {
       customType: "jsonata",
@@ -375,7 +358,7 @@
       groupName: "hk",
     },
     {
-      // The repository releases its presets, tombi.toml and mise-audit action together.
+      // The repository releases its presets and mise-audit action together.
       // The github-actions manager finds the action by the same package name.
       matchPackageNames: ["risu729/repo-checks"],
       groupName: "repo-checks",

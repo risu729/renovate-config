@@ -34,7 +34,7 @@
 		},
 		{
 			"customType": "regex",
-			"description": "Updates risu729 repo-checks imports in hk.pkl",
+			"description": "Updates repo-checks Pkl package imports",
 			"managerFilePatterns": [
 				"/(^|/)hk\\.pkl$/"
 			],
@@ -43,24 +43,9 @@
 			"packageNameTemplate": "risu729/repo-checks",
 			"extractVersionTemplate": "^v(?<version>.+)$",
 			"matchStrings": [
-				"https://raw\\.githubusercontent\\.com/risu729/repo-checks/v(?<currentValue>[^/]+)/"
+				"package://github\\.com/risu729/repo-checks/releases/download/v(?<currentValue>[^/]+)/repo-checks@[^#]+#"
 			],
-			"autoReplaceStringTemplate": "https://raw.githubusercontent.com/risu729/repo-checks/v{{{newValue}}}/"
-		},
-		{
-			"customType": "jsonata",
-			"description": "Updates the shared configuration in tombi.toml extends",
-			"fileFormat": "toml",
-			"managerFilePatterns": [
-				"/(^|/)\\.?tombi\\.toml$/"
-			],
-			"datasourceTemplate": "github-releases",
-			"depNameTemplate": "repo-checks",
-			"packageNameTemplate": "risu729/repo-checks",
-			"extractVersionTemplate": "^v(?<version>.+)$",
-			"matchStrings": [
-				"extends.$match(/^https:\\/\\/raw\\.githubusercontent\\.com\\/risu729\\/repo-checks\\/v([^/]+)\\/tombi\\.toml$/).{\"currentValue\": groups[0]}"
-			]
+			"autoReplaceStringTemplate": "package://github.com/risu729/repo-checks/releases/download/v{{{newValue}}}/repo-checks@{{{newValue}}}#"
 		},
 		{
 			"customType": "jsonata",
