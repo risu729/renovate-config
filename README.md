@@ -111,7 +111,7 @@ or to use a specific version:
 
 ```json
 {
-	"extends": ["github>risu729/renovate-config#4.0.0"]
+	"extends": ["github>risu729/renovate-config#5.0.0"]
 }
 ```
 
