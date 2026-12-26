@@ -15,7 +15,7 @@ arbitre = "v3.1.0"
 shellcheck = "0.12.0"
 gh-actions-lock = "0.5.1"
 tombi = "1.12.6"
-"npm:renovate" = { version = "45.50.3", trust_policy_excludes = [
+"npm:renovate" = { version = "45.51.4", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 "aqua:owenlamont/ryl" = "0.31.0"
