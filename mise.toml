@@ -19,7 +19,7 @@ tombi = "1.12.11"
   "@yarnpkg/libzip@3.2.2",
 ] }
 "aqua:owenlamont/ryl" = "0.31.0"
-rumdl = "0.4.4"
+rumdl = "0.4.5"
 betterleaks = "v2.0.3"
 pkl = "0.33.2"
 hadolint = "2.19.0"
